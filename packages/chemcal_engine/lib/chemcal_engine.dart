@@ -3,3 +3,4 @@ library;
 
 export 'src/errors.dart';
 export 'src/dimension.dart';
+export 'src/gradient.dart';
