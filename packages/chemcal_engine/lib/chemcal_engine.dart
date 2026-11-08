@@ -11,3 +11,4 @@ export 'src/unit_expression.dart';
 export 'src/unit_registry.dart';
 export 'src/element.dart';
 export 'src/element_table.dart';
+export 'src/chemical_formula.dart';
