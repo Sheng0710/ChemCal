@@ -13,3 +13,6 @@ export 'src/element.dart';
 export 'src/element_table.dart';
 export 'src/chemical_formula.dart';
 export 'src/molar_mass.dart';
+export 'src/expr/ast.dart';
+export 'src/expr/lexer.dart' show Token, TokenKind, tokenize;
+export 'src/expr/parser.dart';
