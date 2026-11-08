@@ -49,7 +49,8 @@ Expr? isolate(Equation equation, String unknown) {
             }
           case '^':
             if (inL) {
-              other = Binary('^', other, Binary('/', const NumberLit(1), right));
+              other =
+                  Binary('^', other, Binary('/', const NumberLit(1), right));
               side = left;
             } else {
               other = Binary('/', Call('ln', [other]), Call('ln', [left]));

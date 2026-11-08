@@ -91,7 +91,8 @@ List<Token> tokenize(String source) {
         i = close + 1;
         continue;
     }
-    if (_isDigit(c) || (c == '.' && i + 1 < source.length && _isDigit(source[i + 1]))) {
+    if (_isDigit(c) ||
+        (c == '.' && i + 1 < source.length && _isDigit(source[i + 1]))) {
       while (i < source.length && _isDigit(source[i])) {
         i++;
       }

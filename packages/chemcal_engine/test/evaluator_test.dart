@@ -17,7 +17,8 @@ void main() {
         'rho': Quantity.exact(998, Dimension.mass / Dimension.length.pow(3)),
         'v': Quantity.exact(2, Dimension.length / Dimension.time),
         'D': Quantity.exact(0.05, Dimension.length),
-        'mu': Quantity.exact(1e-3, Dimension.mass / Dimension.length / Dimension.time),
+        'mu': Quantity.exact(
+            1e-3, Dimension.mass / Dimension.length / Dimension.time),
       };
       final re = eval('rho * v * D / mu', v);
       expect(re.value, closeTo(99800, 1e-6));
@@ -32,7 +33,8 @@ void main() {
       expect(r.standardUncertainty, 0.0);
       expect(
         r.dimension,
-        const Dimension(mass: 2, length: 4, time: -4, amount: -2, temperature: -2),
+        const Dimension(
+            mass: 2, length: 4, time: -4, amount: -2, temperature: -2),
       );
     });
 
@@ -164,7 +166,8 @@ void main() {
 
     test('rejects adding mismatched dimensions', () {
       expect(
-        () => inferDimension(parseExpression('m + L'), {'m': mass, 'L': length}),
+        () =>
+            inferDimension(parseExpression('m + L'), {'m': mass, 'L': length}),
         throwsA(isA<DimensionError>()),
       );
     });
@@ -187,19 +190,22 @@ void main() {
     });
 
     test('sqrt halves, ln requires dimensionless, MW is kg/mol', () {
-      expect(inferDimension(parseExpression('sqrt(A)'), {'A': length.pow(2)}), length);
+      expect(inferDimension(parseExpression('sqrt(A)'), {'A': length.pow(2)}),
+          length);
       expect(
         () => inferDimension(parseExpression('ln(m)'), {'m': mass}),
         throwsA(isA<DimensionError>()),
       );
-      expect(inferDimension(parseExpression('MW("H2O")'), {}), molarMassDimension);
+      expect(
+          inferDimension(parseExpression('MW("H2O")'), {}), molarMassDimension);
     });
 
     test('does not trip over values that would be zero', () {
       // Evaluating with sample values would divide by zero here;
       // inference never touches values.
       expect(
-        inferDimension(parseExpression('m / (a - a)'), {'m': mass, 'a': length}),
+        inferDimension(
+            parseExpression('m / (a - a)'), {'m': mass, 'a': length}),
         mass / length,
       );
     });

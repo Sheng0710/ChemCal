@@ -126,8 +126,7 @@ final class Equation {
 
   Set<String> get identifiers => {...lhs.identifiers, ...rhs.identifiers};
 
-  int occurrences(String name) =>
-      lhs.occurrences(name) + rhs.occurrences(name);
+  int occurrences(String name) => lhs.occurrences(name) + rhs.occurrences(name);
 
   String toSource() => '${lhs.toSource()} = ${rhs.toSource()}';
 

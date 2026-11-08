@@ -75,9 +75,7 @@ Map<String, double> massFractions(ChemicalFormula formula) {
   if (total == 0) return const <String, double>{};
   return {
     for (final entry in formula.composition.entries)
-      entry.key: elementBySymbol(entry.key).atomicWeight *
-          entry.value *
-          1e-3 /
-          total,
+      entry.key:
+          elementBySymbol(entry.key).atomicWeight * entry.value * 1e-3 / total,
   };
 }

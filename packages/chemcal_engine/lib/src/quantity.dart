@@ -86,8 +86,7 @@ class Quantity {
         value: value * other.value,
         dimension: dimension * other.dimension,
         // d(xy) = y dx + x dy
-        gradient:
-            Gradient.linear(other.value, gradient, value, other.gradient),
+        gradient: Gradient.linear(other.value, gradient, value, other.gradient),
       )..checkFinite('multiplication');
 
   Quantity operator /(Quantity other) {

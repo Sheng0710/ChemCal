@@ -61,7 +61,8 @@ SolveResult solveFormula(
   final units = registry ?? UnitRegistry.standard();
   final spec = formula.variable(unknown);
   final declaredUnit = units.parse(spec.unit);
-  final resultUnit = outputUnit == null ? declaredUnit : units.parse(outputUnit);
+  final resultUnit =
+      outputUnit == null ? declaredUnit : units.parse(outputUnit);
   if (resultUnit.dimension != declaredUnit.dimension) {
     throw DimensionError(
       'the output unit ${resultUnit.symbol} does not match $unknown, which '

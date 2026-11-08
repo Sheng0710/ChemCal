@@ -109,8 +109,8 @@ void main() {
     });
 
     test('negative power of zero is reported', () {
-      expect(() => Quantity.exact(0).powNum(-1),
-          throwsA(isA<EvaluationError>()));
+      expect(
+          () => Quantity.exact(0).powNum(-1), throwsA(isA<EvaluationError>()));
     });
 
     test('a quantity exponent must be dimensionless', () {

@@ -61,7 +61,8 @@ void main() {
   });
 
   test('returns null when the unknown appears twice', () {
-    expect(isolate(parseEquation('1/sqrt(f) = 2 * log10(a + b/sqrt(f))'), 'f'), isNull);
+    expect(isolate(parseEquation('1/sqrt(f) = 2 * log10(a + b/sqrt(f))'), 'f'),
+        isNull);
   });
 
   test('returns null through a non-invertible function', () {

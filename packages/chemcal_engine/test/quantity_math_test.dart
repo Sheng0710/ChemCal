@@ -56,8 +56,8 @@ void main() {
   test('log10 derivative is 1/(x ln 10)', () {
     final x = plain(100, u: 1);
     expect(qLog10(x).value, closeTo(2, 1e-12));
-    expect(qLog10(x).standardUncertainty,
-        closeTo(1 / (100 * math.ln10), 1e-12));
+    expect(
+        qLog10(x).standardUncertainty, closeTo(1 / (100 * math.ln10), 1e-12));
   });
 
   test('exp derivative is exp(x) and the argument must be dimensionless', () {
@@ -134,8 +134,7 @@ void main() {
   });
 
   group('rounding', () {
-    test('floor, ceil and round discard the uncertainty, which is correct',
-        () {
+    test('floor, ceil and round discard the uncertainty, which is correct', () {
       // A step function has zero derivative almost everywhere.
       final x = plain(2.7, u: 0.1);
       expect(qFloor(x).value, closeTo(2, 1e-12));

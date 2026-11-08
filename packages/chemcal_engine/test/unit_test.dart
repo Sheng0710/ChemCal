@@ -83,8 +83,7 @@ void main() {
       expect(
         () => Unit.celsius * Unit.one,
         throwsA(
-          isA<UnitError>()
-              .having((e) => e.message, 'message', contains('°C')),
+          isA<UnitError>().having((e) => e.message, 'message', contains('°C')),
         ),
       );
     });

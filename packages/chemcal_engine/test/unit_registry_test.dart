@@ -56,7 +56,8 @@ void main() {
   });
 
   test('degrees convert to radians', () {
-    expect(registry.lookup('deg')!.toSi(180), closeTo(3.141592653589793, 1e-12));
+    expect(
+        registry.lookup('deg')!.toSi(180), closeTo(3.141592653589793, 1e-12));
   });
 
   test('unitsFor offers every unit of a dimension, for a UI dropdown', () {
@@ -69,7 +70,10 @@ void main() {
   test('registering a unit makes it and its aliases findable', () {
     final r = UnitRegistry.standard()
       ..register(
-        const Unit(symbol: 'bbl', dimension: Dimension(length: 6), factor: 0.158987294928),
+        const Unit(
+            symbol: 'bbl',
+            dimension: Dimension(length: 6),
+            factor: 0.158987294928),
         aliases: ['barrel'],
       );
     expect(r.lookup('bbl')!.factor, closeTo(0.158987294928, 1e-15));

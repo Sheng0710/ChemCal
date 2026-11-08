@@ -4,8 +4,7 @@ import 'package:chemcal_engine/chemcal_engine.dart';
 import 'package:test/test.dart';
 
 void main() {
-  double gPerMol(String s) =>
-      molarMassGramsPerMole(ChemicalFormula.parse(s));
+  double gPerMol(String s) => molarMassGramsPerMole(ChemicalFormula.parse(s));
 
   group('molar mass against CIAAW 2021 weights', () {
     // Values computed from the 2021 standard atomic weights. They differ

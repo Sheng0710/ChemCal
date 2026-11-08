@@ -41,58 +41,83 @@ class UnitRegistry {
     // SI base
     r
       ..register(const Unit(symbol: 'kg', dimension: Dimension.mass, factor: 1))
-      ..register(const Unit(symbol: 'm', dimension: Dimension.length, factor: 1))
+      ..register(
+          const Unit(symbol: 'm', dimension: Dimension.length, factor: 1))
       ..register(const Unit(symbol: 's', dimension: Dimension.time, factor: 1))
-      ..register(const Unit(symbol: 'mol', dimension: Dimension.amount, factor: 1))
+      ..register(
+          const Unit(symbol: 'mol', dimension: Dimension.amount, factor: 1))
       ..register(Unit.kelvin)
-      ..register(const Unit(symbol: 'A', dimension: Dimension.current, factor: 1))
-      ..register(const Unit(symbol: 'cd', dimension: Dimension.luminous, factor: 1))
+      ..register(
+          const Unit(symbol: 'A', dimension: Dimension.current, factor: 1))
+      ..register(
+          const Unit(symbol: 'cd', dimension: Dimension.luminous, factor: 1))
       // dimensionless
       ..register(Unit.one, aliases: ['-', 'rad', 'dimensionless'])
-      ..register(const Unit(
-        symbol: 'deg',
-        dimension: Dimension.dimensionless,
-        factor: 3.141592653589793 / 180,
-      ), aliases: ['°'])
+      ..register(
+          const Unit(
+            symbol: 'deg',
+            dimension: Dimension.dimensionless,
+            factor: 3.141592653589793 / 180,
+          ),
+          aliases: ['°'])
       // mass: the SI base unit is the kilogram, so the gram is a
       // 1e-3 factor rather than the prefix root
-      ..register(const Unit(symbol: 'g', dimension: Dimension.mass, factor: 1e-3))
-      ..register(const Unit(symbol: 't', dimension: Dimension.mass, factor: 1000),
+      ..register(
+          const Unit(symbol: 'g', dimension: Dimension.mass, factor: 1e-3))
+      ..register(
+          const Unit(symbol: 't', dimension: Dimension.mass, factor: 1000),
           aliases: ['tonne'])
       // derived
       ..register(const Unit(symbol: 'N', dimension: force, factor: 1))
       ..register(const Unit(symbol: 'Pa', dimension: pressure, factor: 1))
       ..register(const Unit(symbol: 'J', dimension: energy, factor: 1))
       ..register(const Unit(symbol: 'W', dimension: power, factor: 1))
-      ..register(const Unit(symbol: 'Hz', dimension: Dimension(time: -2), factor: 1))
+      ..register(
+          const Unit(symbol: 'Hz', dimension: Dimension(time: -2), factor: 1))
       // non-SI in common engineering use
       ..register(const Unit(symbol: 'bar', dimension: pressure, factor: 1e5))
       ..register(const Unit(symbol: 'atm', dimension: pressure, factor: 101325))
-      ..register(const Unit(symbol: 'psi', dimension: pressure, factor: 6894.757293168361))
-      ..register(const Unit(symbol: 'mmHg', dimension: pressure, factor: 133.322387415),
+      ..register(const Unit(
+          symbol: 'psi', dimension: pressure, factor: 6894.757293168361))
+      ..register(
+          const Unit(
+              symbol: 'mmHg', dimension: pressure, factor: 133.322387415),
           aliases: ['torr'])
       ..register(const Unit(symbol: 'L', dimension: volume, factor: 1e-3),
           aliases: ['l', 'litre', 'liter'])
-      ..register(const Unit(symbol: 'min', dimension: Dimension.time, factor: 60))
-      ..register(const Unit(symbol: 'h', dimension: Dimension.time, factor: 3600),
+      ..register(
+          const Unit(symbol: 'min', dimension: Dimension.time, factor: 60))
+      ..register(
+          const Unit(symbol: 'h', dimension: Dimension.time, factor: 3600),
           aliases: ['hr'])
-      ..register(const Unit(symbol: 'd', dimension: Dimension.time, factor: 86400),
+      ..register(
+          const Unit(symbol: 'd', dimension: Dimension.time, factor: 86400),
           aliases: ['day'])
       ..register(const Unit(symbol: 'cal', dimension: energy, factor: 4.184))
-      ..register(const Unit(symbol: 'Btu', dimension: energy, factor: 1055.05585262))
+      ..register(
+          const Unit(symbol: 'Btu', dimension: energy, factor: 1055.05585262))
       ..register(const Unit(symbol: 'poise', dimension: viscosity, factor: 0.1),
           aliases: ['P'])
       ..register(const Unit(symbol: 'cP', dimension: viscosity, factor: 1e-3),
           aliases: ['centipoise'])
-      ..register(const Unit(symbol: 'St', dimension: Dimension(length: 4, time: -2), factor: 1e-4),
+      ..register(
+          const Unit(
+              symbol: 'St',
+              dimension: Dimension(length: 4, time: -2),
+              factor: 1e-4),
           aliases: ['stokes'])
-      ..register(const Unit(symbol: 'in', dimension: Dimension.length, factor: 0.0254),
+      ..register(
+          const Unit(symbol: 'in', dimension: Dimension.length, factor: 0.0254),
           aliases: ['inch'])
-      ..register(const Unit(symbol: 'ft', dimension: Dimension.length, factor: 0.3048),
+      ..register(
+          const Unit(symbol: 'ft', dimension: Dimension.length, factor: 0.3048),
           aliases: ['foot'])
-      ..register(const Unit(symbol: 'lb', dimension: Dimension.mass, factor: 0.45359237),
+      ..register(
+          const Unit(
+              symbol: 'lb', dimension: Dimension.mass, factor: 0.45359237),
           aliases: ['lbm'])
-      ..register(const Unit(symbol: 'gal', dimension: volume, factor: 0.003785411784),
+      ..register(
+          const Unit(symbol: 'gal', dimension: volume, factor: 0.003785411784),
           aliases: ['USgal'])
       // temperature, absolute and difference
       ..register(Unit.celsius, aliases: ['degC', 'C'])

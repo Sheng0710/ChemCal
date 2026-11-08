@@ -23,7 +23,8 @@ final Map<String, PhysicalConstant> physicalConstants = {
       'Molar gas constant',
       Quantity.exact(
         8.314462618,
-        const Dimension(mass: 2, length: 4, time: -4, amount: -2, temperature: -2),
+        const Dimension(
+            mass: 2, length: 4, time: -4, amount: -2, temperature: -2),
       ),
       'J/(mol·K)',
     ),

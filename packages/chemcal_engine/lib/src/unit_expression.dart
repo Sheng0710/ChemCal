@@ -69,7 +69,8 @@ class _UnitParser {
       _pos++;
       return _applyExponent(inner);
     }
-    if (_peek() == '1' && (_pos + 1 >= _source.length || !_isDigit(_source[_pos + 1]))) {
+    if (_peek() == '1' &&
+        (_pos + 1 >= _source.length || !_isDigit(_source[_pos + 1]))) {
       _pos++;
       return Unit.one;
     }

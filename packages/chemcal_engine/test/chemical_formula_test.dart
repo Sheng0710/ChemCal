@@ -154,12 +154,15 @@ void main() {
     });
 
     test('an empty formula', () {
-      expect(() => ChemicalFormula.parse(''), throwsA(isA<FormulaSyntaxError>()));
-      expect(() => ChemicalFormula.parse('   '), throwsA(isA<FormulaSyntaxError>()));
+      expect(
+          () => ChemicalFormula.parse(''), throwsA(isA<FormulaSyntaxError>()));
+      expect(() => ChemicalFormula.parse('   '),
+          throwsA(isA<FormulaSyntaxError>()));
     });
 
     test('an empty group', () {
-      expect(() => ChemicalFormula.parse('Ca()2'), throwsA(isA<FormulaSyntaxError>()));
+      expect(() => ChemicalFormula.parse('Ca()2'),
+          throwsA(isA<FormulaSyntaxError>()));
     });
 
     test('a zero subscript', () {

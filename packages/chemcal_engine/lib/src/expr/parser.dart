@@ -116,7 +116,8 @@ class _Parser {
         return VarRef(token.text);
       case TokenKind.lparen:
         final inner = _parse(0);
-        expect(TokenKind.rparen, '")" to match the "(" at position ${token.position}');
+        expect(TokenKind.rparen,
+            '")" to match the "(" at position ${token.position}');
         return inner;
       case TokenKind.minus:
         return Unary('-', _parse(30));

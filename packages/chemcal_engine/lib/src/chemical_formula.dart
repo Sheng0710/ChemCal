@@ -63,7 +63,8 @@ class ChemicalFormula {
   }
 
   @override
-  String toString() => 'ChemicalFormula($source -> $normalised, charge $charge)';
+  String toString() =>
+      'ChemicalFormula($source -> $normalised, charge $charge)';
 }
 
 class _FormulaParser {
@@ -126,8 +127,8 @@ class _FormulaParser {
   Map<String, int> _parseHydrateSegment() {
     _skipSpace();
     var multiplier = 1;
-    final isFirstSegment = _pos == 0 ||
-        _source.substring(0, _pos).trim().isEmpty;
+    final isFirstSegment =
+        _pos == 0 || _source.substring(0, _pos).trim().isEmpty;
     if (!_atEnd && _isDigit(_peek())) {
       if (isFirstSegment) {
         throw FormulaSyntaxError(
@@ -177,8 +178,7 @@ class _FormulaParser {
         }
         final count = _atEnd || !_isDigit(_peek()) ? 1 : _readCount();
         inner.forEach((symbol, n) {
-          totals[symbol] =
-              (totals[symbol] ?? 0) + _checkedMultiply(n, count);
+          totals[symbol] = (totals[symbol] ?? 0) + _checkedMultiply(n, count);
         });
         sawAny = true;
         continue;

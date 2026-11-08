@@ -88,18 +88,21 @@ void main() {
     });
 
     test('count occurrences of a name on both sides', () {
-      final eq = parseEquation('1/sqrt(f) = -2*log10(e/3.7 + 2.51/(Re*sqrt(f)))');
+      final eq =
+          parseEquation('1/sqrt(f) = -2*log10(e/3.7 + 2.51/(Re*sqrt(f)))');
       expect(eq.occurrences('f'), 2);
       expect(eq.occurrences('Re'), 1);
     });
 
     test('an equation needs exactly one equals sign', () {
       expect(() => parseEquation('a + b'), throwsA(isA<FormulaSyntaxError>()));
-      expect(() => parseEquation('a = b = c'), throwsA(isA<FormulaSyntaxError>()));
+      expect(
+          () => parseEquation('a = b = c'), throwsA(isA<FormulaSyntaxError>()));
     });
 
     test('a bare expression may not contain an equals sign', () {
-      expect(() => parseExpression('a = b'), throwsA(isA<FormulaSyntaxError>()));
+      expect(
+          () => parseExpression('a = b'), throwsA(isA<FormulaSyntaxError>()));
     });
   });
 
@@ -135,7 +138,8 @@ void main() {
     });
 
     test('an unterminated string', () {
-      expect(() => parseExpression('MW("H2O)'), throwsA(isA<FormulaSyntaxError>()));
+      expect(() => parseExpression('MW("H2O)'),
+          throwsA(isA<FormulaSyntaxError>()));
     });
 
     test('an empty expression', () {

@@ -21,7 +21,8 @@ double brent(
   if (fa == 0) return a;
   if (fb == 0) return b;
   if (fa.sign == fb.sign) {
-    throw SolverError('no sign change between $a and $b, so no root is bracketed');
+    throw SolverError(
+        'no sign change between $a and $b, so no root is bracketed');
   }
   if (fa.abs() < fb.abs()) {
     (a, b) = (b, a);

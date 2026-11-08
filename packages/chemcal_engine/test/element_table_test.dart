@@ -60,8 +60,7 @@ void main() {
       });
     });
 
-    test('an interval uncertainty reaches the farther end of the interval',
-        () {
+    test('an interval uncertainty reaches the farther end of the interval', () {
       // H: conventional 1.008 in [1.00784, 1.00811] -> 0.00016
       expect(elementBySymbol('H').atomicWeightUncertainty,
           closeTo(0.00016, 1e-12));
@@ -70,8 +69,8 @@ void main() {
       expect(elementBySymbol('O').atomicWeightUncertainty,
           closeTo(0.00077, 1e-12));
       // Tl: conventional 204.38 is outside [204.382, 204.385] -> 0.005
-      expect(elementBySymbol('Tl').atomicWeightUncertainty,
-          closeTo(0.005, 1e-12));
+      expect(
+          elementBySymbol('Tl').atomicWeightUncertainty, closeTo(0.005, 1e-12));
     });
 
     test('lead carries its real natural variability', () {
@@ -85,8 +84,8 @@ void main() {
       final he = elementBySymbol('He');
       expect(he.weightKind, ElementWeightKind.measured);
       expect(he.atomicWeightUncertainty, closeTo(2e-6, 1e-15));
-      expect(elementBySymbol('Fe').atomicWeightUncertainty,
-          closeTo(0.002, 1e-12));
+      expect(
+          elementBySymbol('Fe').atomicWeightUncertainty, closeTo(0.002, 1e-12));
     });
 
     test('elements with no stable nuclide are flagged, not given a fake u', () {

@@ -52,7 +52,8 @@ class Formula {
     final declared = <String>{};
     for (final v in variables) {
       if (!declared.add(v.symbol)) {
-        throw FormulaSyntaxError('the variable "${v.symbol}" is declared twice');
+        throw FormulaSyntaxError(
+            'the variable "${v.symbol}" is declared twice');
       }
     }
 
