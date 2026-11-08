@@ -12,3 +12,4 @@ export 'src/unit_registry.dart';
 export 'src/element.dart';
 export 'src/element_table.dart';
 export 'src/chemical_formula.dart';
+export 'src/molar_mass.dart';
