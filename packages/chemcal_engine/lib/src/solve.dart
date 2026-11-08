@@ -118,15 +118,17 @@ SolveResult solveFormula(
   // instead of returning the principal root.
   final preferNumeric =
       isolation != null && isolation.ambiguous && startValue != null;
+  EvaluationError? isolationError;
   if (isolation != null && !preferNumeric) {
     Quantity? quantity;
     try {
       quantity = evaluate(isolation.expression, known, registry: units)
         ..checkFinite(unknown);
-    } on EvaluationError {
+    } on EvaluationError catch (e) {
       // e.g. the cube root of a negative number via a fractional power:
-      // a real solution may exist, so let the numeric solver look.
-      quantity = null;
+      // a real solution may exist, so let the numeric solver look. If it
+      // finds none, this error is the more useful one to report.
+      isolationError = e;
     }
     if (quantity != null && solver.isSolution(quantity.value)) {
       return SolveResult(
@@ -142,9 +144,16 @@ SolveResult solveFormula(
     }
   }
 
+  final Quantity quantity;
+  try {
+    quantity = solver.numeric(startSi);
+  } on SolverError {
+    if (isolationError != null) throw isolationError;
+    rethrow;
+  }
   return SolveResult(
     unknown: unknown,
-    quantity: solver.numeric(startSi),
+    quantity: quantity,
     unit: resultUnit,
     method: SolveMethod.numeric,
   );

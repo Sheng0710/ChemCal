@@ -182,6 +182,28 @@ void main() {
     });
   });
 
+  group('I5b: an error in the known inputs is reported as itself', () {
+    test('a zero divisor among the inputs says division by zero', () {
+      final re = f('Re = rho * v * D / mu', [
+        v('Re', '1'),
+        v('rho', 'kg/m3'),
+        v('v', 'm/s'),
+        v('D', 'm'),
+        v('mu', 'Pa*s')
+      ]);
+      expect(
+        () => solveFormula(re, 'Re', const {
+          'rho': InputValue(998),
+          'v': InputValue(2),
+          'D': InputValue(0.05),
+          'mu': InputValue(0),
+        }),
+        throwsA(isA<EvaluationError>()
+            .having((e) => e.message, 'message', contains('division by zero'))),
+      );
+    });
+  });
+
   group('I6: even powers have two roots', () {
     late final square = f('y = (x - 10)^2', [v('y', '1'), v('x', '1')]);
 
