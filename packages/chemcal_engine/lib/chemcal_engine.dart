@@ -7,3 +7,5 @@ export 'src/gradient.dart';
 export 'src/quantity.dart';
 export 'src/quantity_math.dart';
 export 'src/unit.dart';
+export 'src/unit_expression.dart';
+export 'src/unit_registry.dart';
