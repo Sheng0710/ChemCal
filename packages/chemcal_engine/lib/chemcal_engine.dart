@@ -18,3 +18,5 @@ export 'src/expr/lexer.dart' show Token, TokenKind, tokenize;
 export 'src/expr/parser.dart';
 export 'src/constants.dart';
 export 'src/expr/evaluator.dart';
+export 'src/formula.dart';
+export 'src/isolate.dart';
