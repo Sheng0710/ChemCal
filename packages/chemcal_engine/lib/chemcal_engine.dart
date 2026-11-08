@@ -5,3 +5,4 @@ export 'src/errors.dart';
 export 'src/dimension.dart';
 export 'src/gradient.dart';
 export 'src/quantity.dart';
+export 'src/quantity_math.dart';
