@@ -52,7 +52,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// An in-memory database for tests.
-  AppDatabase.memory() : super(NativeDatabase.memory());
+  ///
+  /// Streams close synchronously so that widget tests, which run on a fake
+  /// clock, can close the database without waiting on timers that clock
+  /// never fires.
+  AppDatabase.memory()
+      : super(DatabaseConnection(
+          NativeDatabase.memory(),
+          closeStreamsSynchronously: true,
+        ));
 
   @override
   int get schemaVersion => 1;

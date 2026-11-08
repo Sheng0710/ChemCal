@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+
+import '../../app_scope.dart';
+import '../../core/formula_doc.dart';
+import '../../data/formula_repository.dart';
+import '../calculator/calculator_screen.dart';
+import '../editor/formula_editor_screen.dart';
+
+class FormulaListScreen extends StatefulWidget {
+  const FormulaListScreen({super.key});
+
+  @override
+  State<FormulaListScreen> createState() => _FormulaListScreenState();
+}
+
+class _FormulaListScreenState extends State<FormulaListScreen> {
+  String _query = '';
+  Stream<List<FormulaEntry>>? _stream;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stream ??= AppScope.of(context).formulas.watchAll();
+  }
+
+  void _search(String query) => setState(() {
+        _query = query;
+        _stream = AppScope.of(context).formulas.watchAll(query: query);
+      });
+
+  Future<void> _open(FormulaDoc doc) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => CalculatorScreen(doc: doc)));
+
+  Future<void> _edit([FormulaDoc? doc]) => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => FormulaEditorScreen(initial: doc)));
+
+  Future<void> _confirmDelete(FormulaDoc doc) async {
+    final services = AppScope.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete "${doc.name}"?'),
+        content: const Text('Saved history for this formula is kept.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await services.formulas.delete(doc.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final services = AppScope.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('ChemCal')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _edit,
+        icon: const Icon(Icons.add),
+        label: const Text('New formula'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              key: const Key('formula-search'),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Search formulas',
+              ),
+              onChanged: _search,
+            ),
+          ),
+          Expanded(
+            child: StreamBuilder<List<FormulaEntry>>(
+              stream: _stream,
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final entries = snapshot.data!;
+                if (entries.isEmpty) return _EmptyState(query: _query);
+                return ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 96),
+                  itemCount: entries.length,
+                  itemBuilder: (context, i) {
+                    final entry = entries[i];
+                    final doc = entry.doc;
+                    return ListTile(
+                      leading: IconButton(
+                        key: Key('favourite-${doc.id}'),
+                        tooltip: entry.favourite ? 'Unstar' : 'Star',
+                        icon: Icon(entry.favourite ? Icons.star : Icons.star_border),
+                        onPressed: () => services.formulas.setFavourite(doc.id, !entry.favourite),
+                      ),
+                      title: Text(doc.name),
+                      subtitle: Text(
+                        doc.expression,
+                        style: const TextStyle(fontFamily: 'monospace'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: () => _open(doc),
+                      trailing: PopupMenuButton<String>(
+                        key: Key('menu-${doc.id}'),
+                        onSelected: (choice) =>
+                            choice == 'edit' ? _edit(doc) : _confirmDelete(doc),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'edit', child: Text('Edit')),
+                          PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.query});
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: query.isEmpty
+              ? [
+                  Text('No formulas yet', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  const Text('Tap New formula to write your first one.', textAlign: TextAlign.center),
+                ]
+              : [Text('No formulas match "$query"', style: theme.textTheme.titleMedium)],
+        ),
+      ),
+    );
+  }
+}
