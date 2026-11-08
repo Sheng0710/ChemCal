@@ -24,6 +24,13 @@ It evaluates chemical and engineering formulas with three guarantees:
 3. **Affine units only convert at the edges.** `°C` and `°F` can be used for
    a variable, but cannot appear inside a compound unit. Write specific heat
    as `kJ/(kg*Δ°C)` or `kJ/(kg*K)`, never `kJ/(kg*°C)`.
+4. **Temperatures and temperature differences are different kinds.** A
+   variable declared in a Δ unit is a difference; any other temperature
+   unit, including plain K, is absolute. The engine refuses to mix them,
+   both when a formula is written and when values are entered.
+5. **Every answer is checked.** Rearranged answers are substituted back
+   and numeric roots are checked against poles. A `SolveResult.note`
+   flags when another root may exist.
 
 ## Example
 
@@ -52,6 +59,10 @@ print('${r.value} ± ${r.uncertainty}'); // ≈ 99800 ± 1018 (round for display
 ```
 
 Chemical species work inside formulas: `m = n * MW("CuSO4·5H2O")`.
+
+Correlations published in non-SI units are written with `inUnit` and
+`fromUnit`, e.g. Antoine:
+`log10(inUnit(P, "mmHg")) = A - B / (C + inUnit(T, "°C"))`.
 
 ## Data sources
 

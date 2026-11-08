@@ -11,8 +11,10 @@ enum ElementWeightKind {
   measured,
 
   /// Published as an interval because natural isotopic composition
-  /// varies. The weight is the conventional value; the uncertainty is
-  /// half the interval width.
+  /// varies. The weight is the CIAAW conventional value; the uncertainty
+  /// reaches the farther end of the published interval, so it covers every
+  /// natural material even where the rounded conventional value sits just
+  /// outside the interval.
   interval,
 
   /// No stable nuclide and no standard atomic weight. The weight is the

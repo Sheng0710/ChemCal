@@ -79,9 +79,13 @@ class UnitRegistry {
       ..register(const Unit(symbol: 'atm', dimension: pressure, factor: 101325))
       ..register(const Unit(
           symbol: 'psi', dimension: pressure, factor: 6894.757293168361))
+      // Conventional millimetre of mercury (13.5951 g/cm3 mercury under
+      // standard gravity). Not the same unit as the torr.
+      ..register(const Unit(
+          symbol: 'mmHg', dimension: pressure, factor: 133.322387415))
+      // 1 Torr is exactly 1/760 of a standard atmosphere.
       ..register(
-          const Unit(
-              symbol: 'mmHg', dimension: pressure, factor: 133.322387415),
+          const Unit(symbol: 'Torr', dimension: pressure, factor: 101325 / 760),
           aliases: ['torr'])
       ..register(const Unit(symbol: 'L', dimension: volume, factor: 1e-3),
           aliases: ['l', 'litre', 'liter'])

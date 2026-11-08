@@ -7,6 +7,11 @@ import 'quantity.dart';
 /// Dimension of molar mass: mass per amount of substance.
 const Dimension molarMassDimension = Dimension(mass: 2, amount: -2);
 
+/// Molar mass of the electron in g/mol: CODATA 2022 relative atomic mass
+/// of the electron, 5.485 799 090 441(97) × 10^-4. Its uncertainty is
+/// negligible beside any atomic weight's and is not propagated.
+const double electronMolarMass = 5.485799090441e-4;
+
 /// Gradient id for an element's atomic weight.
 ///
 /// Negative, so that element ids can never collide with the positive ids
@@ -56,7 +61,9 @@ Quantity molarMass(ChemicalFormula formula) {
     }
   }
 
-  final gramsPerMole = sum + compensation;
+  // An ion has gained or lost electrons. Their mass is small but larger
+  // than the uncertainty of many atomic weights, so it is included.
+  final gramsPerMole = sum + compensation - formula.charge * electronMolarMass;
   // g/mol to kg/mol
   return Quantity(
     value: gramsPerMole * 1e-3,

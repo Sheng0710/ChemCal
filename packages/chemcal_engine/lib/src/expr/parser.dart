@@ -10,7 +10,6 @@ Expr parseExpression(String source) {
   final parser = _Parser(source);
   final expr = parser.parseTop();
   parser.expect(TokenKind.end, 'the end of the expression');
-  _checkSize(expr);
   return expr;
 }
 
@@ -20,19 +19,7 @@ Equation parseEquation(String source) {
   parser.expect(TokenKind.equals, '"=" between the two sides');
   final rhs = parser.parseTop();
   parser.expect(TokenKind.end, 'the end of the equation');
-  final equation = Equation(lhs, rhs);
-  _checkSize(lhs, rhs);
-  return equation;
-}
-
-void _checkSize(Expr a, [Expr? b]) {
-  final total = a.size + (b?.size ?? 0);
-  if (total > maxExpressionNodes) {
-    throw LimitExceededError(
-      'the expression has $total parts, more than the limit of '
-      '$maxExpressionNodes',
-    );
-  }
+  return Equation(lhs, rhs);
 }
 
 class _Parser {
@@ -40,11 +27,34 @@ class _Parser {
     if (_tokens.length == 1) {
       throw const FormulaSyntaxError('the expression is empty');
     }
+    // Every node needs at least one token, and no node needs more than a
+    // few, so a token count far beyond the node cap is refused before any
+    // tree is built.
+    if (_tokens.length > 4 * maxExpressionNodes) {
+      throw const LimitExceededError(
+        'the expression is too long: it has more than $maxExpressionNodes '
+        'parts',
+      );
+    }
   }
 
   final List<Token> _tokens;
   int _index = 0;
   int _depth = 0;
+  int _nodes = 0;
+
+  /// Counts every node as it is built, so the cap holds while parsing
+  /// rather than being checked by a recursive walk afterwards: a long flat
+  /// sum builds a deep tree without deep recursion, and walking it could
+  /// overflow the stack.
+  T _node<T extends Expr>(T node) {
+    if (++_nodes > maxExpressionNodes) {
+      throw const LimitExceededError(
+        'the expression has more than $maxExpressionNodes parts',
+      );
+    }
+    return node;
+  }
 
   Token get _peek => _tokens[_index];
   Token _advance() => _tokens[_index++];
@@ -86,7 +96,7 @@ class _Parser {
       if (leftBp < minBp) break;
       _advance();
       final right = _parse(rightBp);
-      left = Binary(token.text, left, right);
+      left = _node(Binary(token.text, left, right));
     }
     _depth--;
     return left;
@@ -96,9 +106,9 @@ class _Parser {
     final token = _advance();
     switch (token.kind) {
       case TokenKind.number:
-        return NumberLit(token.number!);
+        return _node(NumberLit(token.number!));
       case TokenKind.string:
-        return StringLit(token.text);
+        return _node(StringLit(token.text));
       case TokenKind.identifier:
         if (_peek.kind == TokenKind.lparen) {
           _advance();
@@ -111,16 +121,16 @@ class _Parser {
             }
           }
           expect(TokenKind.rparen, '")" to close ${token.text}(');
-          return Call(token.text, args);
+          return _node(Call(token.text, args));
         }
-        return VarRef(token.text);
+        return _node(VarRef(token.text));
       case TokenKind.lparen:
         final inner = _parse(0);
         expect(TokenKind.rparen,
             '")" to match the "(" at position ${token.position}');
         return inner;
       case TokenKind.minus:
-        return Unary('-', _parse(30));
+        return _node(Unary('-', _parse(30)));
       case TokenKind.plus:
         return _parse(30);
       default:

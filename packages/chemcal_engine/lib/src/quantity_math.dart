@@ -30,6 +30,14 @@ Quantity qSqrt(Quantity x) {
     throw EvaluationError('sqrt of the negative value ${x.value}');
   }
   final root = math.sqrt(x.value);
+  if (root == 0 && !x.gradient.isExact) {
+    // The slope of sqrt is infinite at zero, so first-order propagation has
+    // no answer. Reporting "± 0" would read as an exact value.
+    throw const EvaluationError(
+      'the uncertainty of sqrt is undefined at zero; the input must be '
+      'clearly positive',
+    );
+  }
   return Quantity(
     value: root,
     dimension: x.dimension.pow(0.5),

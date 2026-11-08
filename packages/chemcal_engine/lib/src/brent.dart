@@ -6,13 +6,18 @@ import 'errors.dart';
 ///
 /// [a] and [b] must bracket a sign change. Throws [SolverError] rather
 /// than returning an untrustworthy value.
+///
+/// The stopping tolerance is relative to the root, with a floor scaled to
+/// the bracket, so a root of 1e-11 (a concentration or mass in SI units)
+/// is found as precisely as a root of 1e3.
 double brent(
   double Function(double) f,
   double a,
   double b, {
-  double tolerance = 1e-13,
-  int maxIterations = 200,
+  double relativeTolerance = 1e-13,
+  int maxIterations = 300,
 }) {
+  final floor = math.max(a.abs(), b.abs()) * 1e-15 + 1e-300;
   var fa = f(a);
   var fb = f(b);
   if (!fa.isFinite || !fb.isFinite) {
@@ -35,7 +40,8 @@ double brent(
 
   for (var i = 0; i < maxIterations; i++) {
     if (fb == 0) return b;
-    final tol = 2 * 2.220446049250313e-16 * b.abs() + tolerance;
+    final tol =
+        (2 * 2.220446049250313e-16 + relativeTolerance) * b.abs() + floor;
     if ((b - a).abs() <= tol) return b;
 
     double s;
@@ -84,11 +90,18 @@ double brent(
   throw SolverError('no convergence after $maxIterations iterations');
 }
 
-/// Searches outward from [guess] on a geometric grid, positive values
-/// first, for two adjacent points where [f] changes sign. Points where
-/// [f] throws a [ChemCalError] or is not finite are skipped, so a domain
-/// boundary such as ln(0) does not stop the search.
-(double, double) findBracket(double Function(double) f, double guess) {
+/// Every sign change of [f] on a geometric grid around [guess], nearest
+/// to the guess first: the guess's own sign side, then the opposite side,
+/// then zero itself. Points where [f] throws a [ChemCalError] or is not
+/// finite are skipped, so a domain boundary such as ln(0) does not stop
+/// the search.
+///
+/// A sign change is not necessarily a root: it may straddle a pole. The
+/// caller checks each candidate and moves on to the next when it is not.
+List<(double, double)> bracketCandidates(
+  double Function(double) f,
+  double guess,
+) {
   final start = guess == 0 || !guess.isFinite ? 1.0 : guess.abs();
 
   double? safe(double x) {
@@ -100,29 +113,40 @@ double brent(
     }
   }
 
-  // Sample the sign of the guess side first, then the opposite sign.
+  final out = <(double, double)>[];
   for (final sign in guess < 0 ? const [-1.0, 1.0] : const [1.0, -1.0]) {
     final points = <double>[
       for (var k = -60; k <= 60; k++) sign * start * math.pow(2.0, k / 2),
     ]..sort();
     final values = [for (final x in points) safe(x)];
-    // Prefer the sign change nearest the guess.
     final order = List<int>.generate(points.length - 1, (i) => i)
-      ..sort((i, j) => ((points[i] - sign * start).abs())
+      ..sort((i, j) => (points[i] - sign * start)
+          .abs()
           .compareTo((points[j] - sign * start).abs()));
     for (final i in order) {
       final y0 = values[i];
       final y1 = values[i + 1];
       if (y0 == null || y1 == null) continue;
-      if (y0 == 0) return (points[i], points[i]);
-      if (y0.sign != y1.sign) return (points[i], points[i + 1]);
+      if (y0 == 0) {
+        out.add((points[i], points[i]));
+      } else if (y0.sign != y1.sign && y1 != 0) {
+        out.add((points[i], points[i + 1]));
+      }
     }
   }
-  // The root may sit exactly at zero.
-  final atZero = safe(0);
-  if (atZero == 0) return (0, 0);
-  throw const SolverError(
-    'no solution was found: the equation never changes sign over the '
-    'searched range',
-  );
+  if (safe(0) == 0) out.add((0, 0));
+  return out;
+}
+
+/// The nearest bracket from [bracketCandidates], or a [SolverError] when
+/// the equation never changes sign over the searched range.
+(double, double) findBracket(double Function(double) f, double guess) {
+  final candidates = bracketCandidates(f, guess);
+  if (candidates.isEmpty) {
+    throw const SolverError(
+      'no solution was found: the equation never changes sign over the '
+      'searched range',
+    );
+  }
+  return candidates.first;
 }

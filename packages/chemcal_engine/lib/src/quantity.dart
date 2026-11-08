@@ -122,6 +122,13 @@ class Quantity {
         '$exponent',
       );
     }
+    if (value == 0 && exponent > 0 && exponent < 1 && !gradient.isExact) {
+      // The slope of x^n for 0 < n < 1 is infinite at zero; see qSqrt.
+      throw EvaluationError(
+        'the uncertainty of a power $exponent is undefined at zero; the base '
+        'must be clearly positive',
+      );
+    }
     final result = math.pow(value, exponent).toDouble();
     // d(x^n) = n x^(n-1) dx
     final derivative = value == 0

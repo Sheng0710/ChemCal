@@ -98,7 +98,7 @@ void main() {
     });
 
     test('a positive polyatomic charge', () {
-      final ammonium = ChemicalFormula.parse('NH4+');
+      final ammonium = ChemicalFormula.parse('NH4^+');
       expect(ammonium.composition, {'N': 1, 'H': 4});
       expect(ammonium.charge, 1);
     });

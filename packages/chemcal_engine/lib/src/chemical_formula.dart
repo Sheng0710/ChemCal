@@ -88,7 +88,17 @@ class _FormulaParser {
 
     // Hydrate segments, each optionally prefixed by a multiplier.
     while (true) {
+      final segmentStart = _pos;
       final segment = _parseHydrateSegment();
+      if (segment.isEmpty) {
+        // `·H2O`, `H2O·`, `H2O..H2O` and `CuSO4·5` all have a hydrate
+        // segment with no elements. Accepting them would silently drop a
+        // multiplier or a typo from the molar mass.
+        throw FormulaSyntaxError(
+          'expected an element or group at position $segmentStart in '
+          '"$_source"',
+        );
+      }
       segment.forEach((symbol, count) {
         totals[symbol] = (totals[symbol] ?? 0) + count;
       });
@@ -262,6 +272,9 @@ class _FormulaParser {
       return sign * magnitude;
     }
     if (_peek() == '+' || _peek() == '-') {
+      if (_pos > 0 && _isDigit(_source[_pos - 1])) {
+        _ambiguousCharge();
+      }
       final sign = _peek() == '-' ? -1 : 1;
       _pos++;
       if (!_atEnd && _isDigit(_peek())) {
@@ -270,6 +283,26 @@ class _FormulaParser {
       return sign * magnitude;
     }
     return 0;
+  }
+
+  /// `Fe3+` could be iron with charge 3+ or Fe3 with charge 1+, and
+  /// `SO42-` could be sulfate 2- or S O42 with charge 1-. Chemistry
+  /// convention cannot be read from the text, so the user is asked to say
+  /// which, rather than the parser guessing and returning a molar mass that
+  /// is off by a factor of three.
+  Never _ambiguousCharge() {
+    var digitsStart = _pos;
+    while (digitsStart > 0 && _isDigit(_source[digitsStart - 1])) {
+      digitsStart--;
+    }
+    final base = _source.substring(0, digitsStart);
+    final digits = _source.substring(digitsStart, _pos);
+    final sign = _source[_pos];
+    throw FormulaSyntaxError(
+      'the charge in "$_source" is ambiguous at position $digitsStart: write '
+      '$base^$digits$sign for charge $digits$sign, or $base$digits^$sign for '
+      '$base$digits with charge 1$sign',
+    );
   }
 
   int _checkedMultiply(int a, int b) {

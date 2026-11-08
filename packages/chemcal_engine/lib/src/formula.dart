@@ -6,6 +6,7 @@ import 'errors.dart';
 import 'expr/ast.dart';
 import 'expr/evaluator.dart';
 import 'expr/parser.dart';
+import 'temperature_kind.dart';
 import 'unit.dart';
 import 'unit_registry.dart';
 
@@ -75,17 +76,21 @@ class Formula {
       }
     }
 
-    final dimensions = <String, Dimension>{
-      for (final v in variables) v.symbol: units.parse(v.unit).dimension,
+    final variableUnits = <String, Unit>{
+      for (final v in variables) v.symbol: units.parse(v.unit),
     };
-    final left = inferDimension(equation.lhs, dimensions);
-    final right = inferDimension(equation.rhs, dimensions);
+    final dimensions = <String, Dimension>{
+      for (final e in variableUnits.entries) e.key: e.value.dimension,
+    };
+    final left = inferDimension(equation.lhs, dimensions, registry: units);
+    final right = inferDimension(equation.rhs, dimensions, registry: units);
     if (left != right) {
       throw DimensionError(
         'the left side has dimension ${left.symbolic} but the right side has '
         'dimension ${right.symbolic}',
       );
     }
+    checkTemperatureKinds(equation, variableUnits, units);
 
     return Formula._(
       name: name,

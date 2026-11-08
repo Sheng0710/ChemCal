@@ -121,9 +121,21 @@ quantity raises an explicit error naming the offending term.
 
 **Temperature is affine and is handled separately.** A unit carries both
 a factor and an offset. Absolute temperatures convert to kelvin on entry;
-temperature *differences* use delta units. Mixing them is rejected. This
-is the most common source of silent error in engineering calculators and
-is handled explicitly rather than hoped away.
+temperature *differences* use delta units (ΔK, Δ°C, Δ°F). Mixing them is
+rejected, at two points:
+
+- *When a formula is written*, every temperature-valued sub-expression is
+  classed as absolute or difference: absolute − absolute is a difference,
+  absolute ± difference is absolute, difference − absolute is an error,
+  and absolute + absolute is left undecided because `(T1 + T2) / 2` is a
+  legitimate mean. An equation whose sides disagree is refused.
+- *When values cross the solve boundary*, a difference variable refuses
+  °C/°F and an absolute variable refuses Δ units, for inputs and for the
+  output unit alike. Plain K is treated as absolute; a difference must be
+  declared in a Δ unit.
+
+This is the most common source of silent error in engineering calculators
+and is handled explicitly rather than hoped away.
 
 ### 4.3 Uncertainty propagation
 
@@ -160,15 +172,24 @@ Count    := digits
 ```
 
 Supports nested groups, hydrate notation (`·`, `.` or `*` as separator),
-leading hydrate multipliers (`CuSO4·5H2O`), and charge suffixes
-(`SO4^2-`). Unknown element symbols produce an error naming the symbol
-and its position.
+leading hydrate multipliers (`CuSO4·5H2O`), and charges (`SO4^2-`,
+`Na+`, `OH-`). A charge written directly after digits (`Fe3+`, `SO42-`,
+`NH4+`) is refused as ambiguous — it could be a count or a charge — with
+both unambiguous spellings suggested. An empty hydrate segment
+(`CuSO4·5`) is refused. Unknown element symbols produce an error naming
+the symbol and its position. The molar mass of an ion includes the mass
+of the electrons gained or lost (CODATA 2022).
 
-**Element data** is IUPAC/CIAAW 2021 standard atomic weights, bundled as
-an asset with a cited source and revision date. Elements whose weights
-are published as intervals (H, Li, B, C, N, O, Mg, Si, S, Cl, Br, Tl)
-use the conventional value with half the interval width as standard
-uncertainty. Elements with no stable nuclide use the longest-lived
+**Element data** is the current CIAAW table of standard atomic weights
+(the 2021 report with the 2024 revisions for Gd, Lu and Zr), generated
+from the source into a committed CSV and cited in the generated code.
+Fourteen elements are published as intervals (H, Li, B, C, N, O, Mg, Si,
+S, Cl, Ar, Br, Tl, Pb). They use the CIAAW conventional value, with an
+uncertainty reaching the *farther* end of the interval: conventional
+values are rounded and some (O, Tl) sit just outside their own interval,
+so half the width would not cover every natural material. The resulting
+± figures are conservative; lead, whose isotopic composition varies by
+source, carries ±1.06 g/mol. Elements with no stable nuclide use the longest-lived
 isotope mass, flagged in the UI so the user knows the value is
 conventional rather than measured.
 
@@ -189,6 +210,12 @@ effect of ordinary evaluation.
   angular), hyperbolic.
 - **Chemistry functions:** `MW("formula")`, `massFrac("formula","El")`,
   `atomCount("formula","El")`.
+- **Unit functions:** `inUnit(q, "unit")` gives the plain number a
+  quantity has in a unit, and `fromUnit(x, "unit")` is its inverse. They
+  let an empirical correlation be written exactly as published in °C,
+  mmHg or psi — Antoine is
+  `log10(inUnit(P, "mmHg")) = A - B / (C + inUnit(T, "°C"))` — which is
+  otherwise impossible because the engine works in kelvin.
 - **Constants:** CODATA 2022 — `R`, `N_A`, `k_B`, `F`, `sigma_SB`, `g0`,
   `pi`, `e`. Constants that are exact by SI definition carry zero
   uncertainty, which the engine represents honestly rather than
@@ -203,11 +230,24 @@ Uncertainty through a numeric solve uses the implicit function theorem,
 `dx/dy = -(df/dy)/(df/dx)`, with both partials supplied by the same AD
 machinery.
 
+**Every answer is substituted back.** An isolated answer is checked in
+the original equation (squaring away a square root also "solves"
+`sqrt(x) = -2`); if it fails, or the rearrangement cannot be evaluated
+(the cube root of a negative number through a fractional power), the
+numeric solver takes over. A numeric candidate is accepted only when the
+residual is negligible against the size of the terms or against the
+residual at the bracket ends, so a sign change across a pole is never
+reported as a root; the solver moves on to the next bracket instead.
+When a rearrangement passes through an even power, the principal root is
+returned with a note that another solution may exist, unless a starting
+value is available, in which case the solver searches near it.
+
 **Evaluation is sandboxed by construction.** The language has no loops,
 no I/O, no assignment and no recursion, so an imported formula cannot do
-anything but arithmetic. AST depth and node count are capped, and the
-solver has a hard iteration limit, so a hostile or malformed import
-cannot hang the app.
+anything but arithmetic. AST depth and node count are capped *during parsing*,
+the token count is capped before parsing, and the solver has a hard
+iteration limit, so a hostile or malformed import can neither hang the
+app nor overflow its stack.
 
 ---
 
