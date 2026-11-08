@@ -1,2 +1,15 @@
 .remember/tmp/
 .remember/logs/
+.superpowers/
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+*.iml
+.idea/
+pubspec_overrides.yaml
+
+# Android signing — never commit
+key.properties
+*.jks
+*.keystore
