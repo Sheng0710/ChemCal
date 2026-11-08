@@ -55,6 +55,14 @@ class Gradient {
     return Gradient._(out);
   }
 
+  /// Builds a gradient from explicit terms, dropping zeros. Used by the
+  /// solver to assemble implicit-function-theorem terms.
+  factory Gradient.fromTerms(Map<int, double> terms) {
+    final out = Map<int, double>.of(terms)..removeWhere((_, v) => v == 0);
+    if (out.isEmpty) return _exact;
+    return Gradient._(out);
+  }
+
   static final Gradient _exact = Gradient._(<int, double>{});
 
   final Map<int, double> terms;

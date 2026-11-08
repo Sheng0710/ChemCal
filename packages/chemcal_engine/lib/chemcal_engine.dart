@@ -20,3 +20,5 @@ export 'src/constants.dart';
 export 'src/expr/evaluator.dart';
 export 'src/formula.dart';
 export 'src/isolate.dart';
+export 'src/brent.dart';
+export 'src/solve.dart';
