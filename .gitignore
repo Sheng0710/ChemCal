@@ -13,3 +13,4 @@ pubspec_overrides.yaml
 key.properties
 *.jks
 *.keystore
+__pycache__/
