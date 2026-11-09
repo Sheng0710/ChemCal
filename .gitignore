@@ -14,3 +14,5 @@ key.properties
 *.jks
 *.keystore
 __pycache__/
+# Office lock files
+~$*
