@@ -5,6 +5,7 @@ import '../../core/formula_doc.dart';
 import '../../data/formula_repository.dart';
 import '../calculator/calculator_screen.dart';
 import '../catalogue/catalogue_screen.dart';
+import '../share/import_coordinator.dart';
 import '../editor/formula_editor_screen.dart';
 
 class FormulaListScreen extends StatefulWidget {
@@ -66,6 +67,13 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
       appBar: AppBar(
         title: const Text('ChemCal'),
         actions: [
+          IconButton(
+            key: const Key('import-file'),
+            tooltip: 'Import a formula file',
+            icon: const Icon(Icons.file_open_outlined),
+            onPressed: () =>
+                importFromFile(context, services.sharer.pickFileText),
+          ),
           IconButton(
             key: const Key('open-catalogue'),
             tooltip: 'Catalogue',
@@ -143,10 +151,14 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
                       onTap: () => _open(doc),
                       trailing: PopupMenuButton<String>(
                         key: Key('menu-${doc.id}'),
-                        onSelected: (choice) =>
-                            choice == 'edit' ? _edit(doc) : _confirmDelete(doc),
+                        onSelected: (choice) => switch (choice) {
+                          'edit' => _edit(doc),
+                          'share' => services.sharer.shareFormula(doc),
+                          _ => _confirmDelete(doc),
+                        },
                         itemBuilder: (_) => const [
                           PopupMenuItem(value: 'edit', child: Text('Edit')),
+                          PopupMenuItem(value: 'share', child: Text('Share')),
                           PopupMenuItem(value: 'delete', child: Text('Delete')),
                         ],
                       ),

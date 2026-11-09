@@ -28,7 +28,11 @@ class ShareFormatException implements Exception {
 
 @immutable
 class SharedFormula {
-  const SharedFormula({required this.doc, required this.exportedAt, required this.appVersion});
+  const SharedFormula({
+    required this.doc,
+    required this.exportedAt,
+    required this.appVersion,
+  });
   final FormulaDoc doc;
   final DateTime exportedAt;
   final String appVersion;
@@ -50,10 +54,13 @@ Map<String, Object?> _envelope(FormulaDoc doc, DateTime now) {
 }
 
 String encodeShareFile(FormulaDoc doc, {DateTime? now}) =>
-    const JsonEncoder.withIndent('  ').convert(_envelope(doc, now ?? DateTime.now()));
+    const JsonEncoder.withIndent('  ')
+        .convert(_envelope(doc, now ?? DateTime.now()));
 
 String encodeShareLink(FormulaDoc doc, {DateTime? now}) {
-  final bytes = gzip.encode(utf8.encode(jsonEncode(_envelope(doc, now ?? DateTime.now()))));
+  final bytes = gzip.encode(
+    utf8.encode(jsonEncode(_envelope(doc, now ?? DateTime.now()))),
+  );
   return 'chemcal://i/${base64Url.encode(bytes).replaceAll('=', '')}';
 }
 
@@ -62,32 +69,41 @@ String encodeShareLink(FormulaDoc doc, {DateTime? now}) {
 /// [ShareFormatException] with a message fit for the user.
 SharedFormula decodeShared(String text) {
   if (text.length > maxShareBytes) {
-    throw const ShareFormatException('This file is too large to be a ChemCal formula.');
+    throw const ShareFormatException(
+      'This file is too large to be a ChemCal formula.',
+    );
   }
   final trimmed = text.trim();
   if (trimmed.startsWith('{')) return _decodeFile(trimmed);
   final match = _link.firstMatch(trimmed);
   if (match != null) return _decodeLink(match.group(1)!);
-  throw const ShareFormatException('This is not a ChemCal formula file or link.');
+  throw const ShareFormatException(
+    'This is not a ChemCal formula file or link.',
+  );
 }
 
 SharedFormula _decodeLink(String data) {
   if (data.length > _maxLinkData) {
-    throw const ShareFormatException('This link is too large to be a ChemCal formula.');
+    throw const ShareFormatException(
+      'This link is too large to be a ChemCal formula.',
+    );
   }
   final String json;
   try {
     final padded = data.padRight((data.length + 3) ~/ 4 * 4, '=');
     final bytes = gzip.decode(base64Url.decode(padded));
     if (bytes.length > maxShareBytes) {
-      throw const ShareFormatException('This link is too large to be a ChemCal formula.');
+      throw const ShareFormatException(
+        'This link is too large to be a ChemCal formula.',
+      );
     }
     json = utf8.decode(bytes);
   } on ShareFormatException {
     rethrow;
   } on Object {
     throw const ShareFormatException(
-        'This link is damaged or incomplete. Ask the sender to share it again.');
+      'This link is damaged or incomplete. Ask the sender to share it again.',
+    );
   }
   return _decodeFile(json);
 }
@@ -98,23 +114,32 @@ SharedFormula _decodeFile(String text) {
     json = jsonDecode(text);
   } on FormatException {
     throw const ShareFormatException(
-        'This file is damaged and cannot be read. Ask the sender to share it again.');
+      'This file is damaged and cannot be read. Ask the sender to share it again.',
+    );
   }
-  if (json is! Map<String, Object?> || json['kind'] != 'formula' || json['payload'] is! Map) {
-    throw const ShareFormatException('This is not a ChemCal formula file or link.');
+  if (json is! Map<String, Object?> ||
+      json['kind'] != 'formula' ||
+      json['payload'] is! Map) {
+    throw const ShareFormatException(
+      'This is not a ChemCal formula file or link.',
+    );
   }
   final schema = json['schema'];
   if (schema is! int) {
-    throw const ShareFormatException('This is not a ChemCal formula file or link.');
+    throw const ShareFormatException(
+      'This is not a ChemCal formula file or link.',
+    );
   }
   if (schema > shareSchemaVersion) {
     throw const ShareFormatException(
-        'This formula was made by a newer version of ChemCal. Update the app to open it.');
+      'This formula was made by a newer version of ChemCal. Update the app to open it.',
+    );
   }
   final payload = json['payload']! as Map<String, Object?>;
   if (json['checksum'] != _checksum(payload)) {
     throw const ShareFormatException(
-        'This formula is damaged or was edited after it was shared. Ask the sender to share it again.');
+      'This formula is damaged or was edited after it was shared. Ask the sender to share it again.',
+    );
   }
   final FormulaDoc doc;
   try {
@@ -125,24 +150,28 @@ SharedFormula _decodeFile(String text) {
   try {
     doc.toEngine();
   } on ChemCalError catch (e) {
-    throw ShareFormatException('This formula has a problem and cannot be added: ${e.message}.');
+    throw ShareFormatException(
+      'This formula has a problem and cannot be added: ${e.message}.',
+    );
   }
   return SharedFormula(
     doc: doc,
-    exportedAt: DateTime.tryParse(json['exportedAt'] as String? ?? '')?.toUtc() ?? DateTime.utc(1970),
+    exportedAt:
+        DateTime.tryParse(json['exportedAt'] as String? ?? '')?.toUtc() ??
+        DateTime.utc(1970),
     appVersion: json['appVersion'] as String? ?? 'unknown',
   );
 }
 
 String shareMessage(FormulaDoc doc, String link) => [
-      'ChemCal formula: ${doc.name}',
-      doc.expression,
-      '',
-      'Open the attached .chemcal file, or tap this link, with the ChemCal app:',
-      link,
-      '',
-      "No ChemCal app? Install it first; your phone can't open this without it.",
-    ].join('\n');
+  'ChemCal formula: ${doc.name}',
+  doc.expression,
+  '',
+  'Open the attached .chemcal file, or tap this link, with the ChemCal app:',
+  link,
+  '',
+  "No ChemCal app? Install it first; your phone can't open this without it.",
+].join('\n');
 
 String safeFileName(String name) {
   final cleaned = name.replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '_').trim();

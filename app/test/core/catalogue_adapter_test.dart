@@ -18,13 +18,19 @@ void main() {
   });
 
   test('each copy gets its own id', () {
-    expect(formulaDocFromCatalogue(colebrook).id,
-        isNot(formulaDocFromCatalogue(colebrook).id));
+    expect(
+      formulaDocFromCatalogue(colebrook).id,
+      isNot(formulaDocFromCatalogue(colebrook).id),
+    );
   });
 
   test('every catalogue entry converts to a valid document', () {
     for (final e in allCatalogueEntries) {
-      expect(() => formulaDocFromCatalogue(e).toEngine(), returnsNormally, reason: e.id);
+      expect(
+        () => formulaDocFromCatalogue(e).toEngine(),
+        returnsNormally,
+        reason: e.id,
+      );
     }
   });
 
@@ -33,10 +39,14 @@ void main() {
     expect(await services.formulas.watchCatalogueIds().first, isEmpty);
     final doc = formulaDocFromCatalogue(colebrook);
     await services.formulas.save(doc);
-    expect(await services.formulas.watchCatalogueIds().first, {'fluids.colebrook'});
+    expect(await services.formulas.watchCatalogueIds().first, {
+      'fluids.colebrook',
+    });
     // An edited copy keeps its provenance.
     await services.formulas.save(doc.copyWith(name: 'My Colebrook'));
-    expect(await services.formulas.watchCatalogueIds().first, {'fluids.colebrook'});
+    expect(await services.formulas.watchCatalogueIds().first, {
+      'fluids.colebrook',
+    });
     await services.database.close();
   });
 }

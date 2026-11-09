@@ -11,7 +11,12 @@ const doc = FormulaDoc(
   expression: 'Re = rho * v * D / mu',
   variables: [
     VariableDoc(symbol: 'Re', unit: '1'),
-    VariableDoc(symbol: 'rho', name: 'Density', unit: 'kg/m3', defaultValue: 998),
+    VariableDoc(
+      symbol: 'rho',
+      name: 'Density',
+      unit: 'kg/m3',
+      defaultValue: 998,
+    ),
     VariableDoc(symbol: 'v', unit: 'm/s'),
     VariableDoc(symbol: 'D', unit: 'm'),
     VariableDoc(symbol: 'mu', unit: 'Pa*s'),
@@ -19,8 +24,13 @@ const doc = FormulaDoc(
 );
 final when = DateTime.utc(2026, 11, 9, 12);
 
-Matcher failsWith(String text) => throwsA(isA<ShareFormatException>()
-    .having((e) => e.message, 'message', contains(text)));
+Matcher failsWith(String text) => throwsA(
+  isA<ShareFormatException>().having(
+    (e) => e.message,
+    'message',
+    contains(text),
+  ),
+);
 
 void main() {
   test('file round-trip keeps the formula', () {
@@ -31,8 +41,19 @@ void main() {
   });
 
   test('the file carries the spec fields', () {
-    final json = jsonDecode(encodeShareFile(doc, now: when)) as Map<String, Object?>;
-    expect(json.keys, containsAll(['schema', 'kind', 'exportedAt', 'appVersion', 'payload', 'checksum']));
+    final json =
+        jsonDecode(encodeShareFile(doc, now: when)) as Map<String, Object?>;
+    expect(
+      json.keys,
+      containsAll([
+        'schema',
+        'kind',
+        'exportedAt',
+        'appVersion',
+        'payload',
+        'checksum',
+      ]),
+    );
     expect(json['kind'], 'formula');
     expect(json['checksum'], startsWith('sha256:'));
   });
@@ -51,37 +72,62 @@ void main() {
   });
 
   test('an edited payload is caught by the checksum', () {
-    final json = jsonDecode(encodeShareFile(doc, now: when)) as Map<String, Object?>;
-    (json['payload']! as Map<String, Object?>)['expression'] = 'Re = rho * v * D';
+    final json =
+        jsonDecode(encodeShareFile(doc, now: when)) as Map<String, Object?>;
+    (json['payload']! as Map<String, Object?>)['expression'] =
+        'Re = rho * v * D';
     expect(() => decodeShared(jsonEncode(json)), failsWith('damaged'));
   });
 
   test('a file from a newer app is refused clearly', () {
-    final json = jsonDecode(encodeShareFile(doc, now: when)) as Map<String, Object?>;
+    final json =
+        jsonDecode(encodeShareFile(doc, now: when)) as Map<String, Object?>;
     json['schema'] = 99;
     expect(() => decodeShared(jsonEncode(json)), failsWith('newer'));
   });
 
   test('something that is not a formula is refused clearly', () {
-    expect(() => decodeShared('%PDF-1.7 binary junk'), failsWith('not a ChemCal formula'));
-    expect(() => decodeShared('{"hello": 1}'), failsWith('not a ChemCal formula'));
+    expect(
+      () => decodeShared('%PDF-1.7 binary junk'),
+      failsWith('not a ChemCal formula'),
+    );
+    expect(
+      () => decodeShared('{"hello": 1}'),
+      failsWith('not a ChemCal formula'),
+    );
     expect(() => decodeShared(''), failsWith('not a ChemCal formula'));
   });
 
   test('a truncated link is refused', () {
     final link = encodeShareLink(doc, now: when);
-    expect(() => decodeShared(link.substring(0, link.length - 20)), failsWith('damaged'));
+    expect(
+      () => decodeShared(link.substring(0, link.length - 20)),
+      failsWith('damaged'),
+    );
   });
 
   test('an oversized input is refused before parsing', () {
-    expect(() => decodeShared('x' * (maxShareBytes + 1)), failsWith('too large'));
+    expect(
+      () => decodeShared('x' * (maxShareBytes + 1)),
+      failsWith('too large'),
+    );
   });
 
   test('a formula the engine rejects is refused with the reason', () {
-    const bad = FormulaDoc(id: 'b', name: 'Bad', expression: 'y = a * b',
-        variables: [VariableDoc(symbol: 'y', unit: 'kg'), VariableDoc(symbol: 'a', unit: 'm'),
-          VariableDoc(symbol: 'b', unit: 'm')]);
-    expect(() => decodeShared(encodeShareFile(bad, now: when)), failsWith('dimension'));
+    const bad = FormulaDoc(
+      id: 'b',
+      name: 'Bad',
+      expression: 'y = a * b',
+      variables: [
+        VariableDoc(symbol: 'y', unit: 'kg'),
+        VariableDoc(symbol: 'a', unit: 'm'),
+        VariableDoc(symbol: 'b', unit: 'm'),
+      ],
+    );
+    expect(
+      () => decodeShared(encodeShareFile(bad, now: when)),
+      failsWith('dimension'),
+    );
   });
 
   test('the message tells a recipient they need ChemCal', () {

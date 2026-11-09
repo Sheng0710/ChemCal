@@ -17,8 +17,11 @@ class ImportService {
     return null;
   }
 
-  Future<FormulaDoc> add(FormulaDoc incoming,
-      {ClashChoice choice = ClashChoice.keepBoth, String? newName}) async {
+  Future<FormulaDoc> add(
+    FormulaDoc incoming, {
+    ClashChoice choice = ClashChoice.keepBoth,
+    String? newName,
+  }) async {
     final existing = await clashFor(incoming);
     late final FormulaDoc toSave;
     if (existing == null) {
@@ -32,7 +35,10 @@ class ImportService {
           if (name.isEmpty) throw ArgumentError('a new name is required');
           toSave = incoming.copyWith(id: newId(), name: name);
         case ClashChoice.keepBoth:
-          toSave = incoming.copyWith(id: newId(), name: await _numbered(incoming.name));
+          toSave = incoming.copyWith(
+            id: newId(),
+            name: await _numbered(incoming.name),
+          );
       }
     }
     await formulas.save(toSave);
@@ -44,7 +50,7 @@ class ImportService {
       for (final e in await formulas.watchAll().first)
         if (!e.isBroken) e.doc.name.trim().toLowerCase(),
     };
-    for (var n = 2;; n++) {
+    for (var n = 2; ; n++) {
       final candidate = '${name.trim()} ($n)';
       if (!taken.contains(candidate.toLowerCase())) return candidate;
     }

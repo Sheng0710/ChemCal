@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/test_services.dart';
 
 Future<void> settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -24,7 +26,9 @@ void main() {
     await tester.runAsync(services.database.close);
   }
 
-  testWidgets('the home screen opens the catalogue with four packs', (tester) async {
+  testWidgets('the home screen opens the catalogue with four packs', (
+    tester,
+  ) async {
     await start(tester);
     await tester.tap(find.byKey(const Key('open-catalogue')));
     await tester.pumpAndSettle();
@@ -35,24 +39,34 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('a pack lists its entries and search filters them', (tester) async {
+  testWidgets('a pack lists its entries and search filters them', (
+    tester,
+  ) async {
     await start(tester);
     await tester.tap(find.byKey(const Key('open-catalogue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pack-fluids')));
     await tester.pumpAndSettle();
     expect(find.text('Reynolds number'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('catalogue-search')), 'colebrook');
+    await tester.enterText(
+      find.byKey(const Key('catalogue-search')),
+      'colebrook',
+    );
     await tester.pumpAndSettle();
     expect(find.text('Colebrook–White friction factor'), findsOneWidget);
     expect(find.text('Reynolds number'), findsNothing);
-    await tester.enterText(find.byKey(const Key('catalogue-search')), 'Re * sqrt');
+    await tester.enterText(
+      find.byKey(const Key('catalogue-search')),
+      'Re * sqrt',
+    );
     await tester.pumpAndSettle();
     expect(find.text('Colebrook–White friction factor'), findsOneWidget);
     await stop(tester);
   });
 
-  testWidgets('an entry shows its validity, source and worked example', (tester) async {
+  testWidgets('an entry shows its validity, source and worked example', (
+    tester,
+  ) async {
     await start(tester);
     await tester.tap(find.byKey(const Key('open-catalogue')));
     await tester.pumpAndSettle();
@@ -69,7 +83,9 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('adding saves a copy once and then shows it is added', (tester) async {
+  testWidgets('adding saves a copy once and then shows it is added', (
+    tester,
+  ) async {
     await start(tester);
     await tester.tap(find.byKey(const Key('open-catalogue')));
     await tester.pumpAndSettle();
@@ -80,7 +96,10 @@ void main() {
     await tester.tap(find.byKey(const Key('add-entry')));
     await settle(tester);
     expect(find.text('In my formulas'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byKey(const Key('add-entry'))).onPressed, isNull);
+    expect(
+      tester.widget<FilledButton>(find.byKey(const Key('add-entry'))).onPressed,
+      isNull,
+    );
     final all = await tester.runAsync(() => services.formulas.watchAll().first);
     expect(all!.single.doc.catalogueId, 'fluids.reynolds');
     await stop(tester);

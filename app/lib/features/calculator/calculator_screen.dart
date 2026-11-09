@@ -78,6 +78,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         title: Text(_doc.name),
         actions: [
           IconButton(
+            key: const Key('share-formula'),
+            tooltip: 'Share',
+            icon: const Icon(Icons.share),
+            onPressed: () => AppScope.of(context).sharer.shareFormula(_doc),
+          ),
+          IconButton(
             tooltip: 'Edit formula',
             icon: const Icon(Icons.edit),
             onPressed: _edit,

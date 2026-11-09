@@ -5,12 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/test_services.dart';
 
 Future<void> settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('add Colebrook from the catalogue and solve its example', (tester) async {
+  testWidgets('add Colebrook from the catalogue and solve its example', (
+    tester,
+  ) async {
     final services = memoryServices();
     await tester.pumpWidget(ChemCalApp(services: services));
     await settle(tester);
@@ -20,7 +24,10 @@ void main() {
     await tester.tap(find.byKey(const Key('pack-fluids')));
     await tester.pumpAndSettle();
     // Colebrook is below the fold of the pack list; find it as a user would.
-    await tester.enterText(find.byKey(const Key('catalogue-search')), 'colebrook');
+    await tester.enterText(
+      find.byKey(const Key('catalogue-search')),
+      'colebrook',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('entry-fluids.colebrook')));
     await tester.pumpAndSettle();
