@@ -4,6 +4,7 @@ import '../../app_scope.dart';
 import '../../core/formula_doc.dart';
 import '../../data/formula_repository.dart';
 import '../calculator/calculator_screen.dart';
+import '../catalogue/catalogue_screen.dart';
 import '../editor/formula_editor_screen.dart';
 
 class FormulaListScreen extends StatefulWidget {
@@ -62,7 +63,19 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
   Widget build(BuildContext context) {
     final services = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('ChemCal')),
+      appBar: AppBar(
+        title: const Text('ChemCal'),
+        actions: [
+          IconButton(
+            key: const Key('open-catalogue'),
+            tooltip: 'Catalogue',
+            icon: const Icon(Icons.library_books_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CatalogueScreen()),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _edit,
         icon: const Icon(Icons.add),
