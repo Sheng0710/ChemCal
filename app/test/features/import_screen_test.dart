@@ -162,4 +162,19 @@ void main() {
     expect(find.byKey(const Key('import-add')), findsNothing);
     await stop(tester);
   });
+
+  testWidgets('defaults are shown as people write them', (tester) async {
+    final withDefault = SharedFormula(
+      doc: incoming.copyWith(variables: const [
+        VariableDoc(symbol: 'y', unit: 'm'),
+        VariableDoc(symbol: 'x', unit: 'm', defaultValue: 998),
+      ]),
+      exportedAt: DateTime.utc(2026, 11, 9),
+      appVersion: '1.0.0',
+    );
+    await start(tester, ImportScreen(shared: withDefault));
+    expect(find.textContaining('default 998'), findsOneWidget);
+    expect(find.textContaining('998.0'), findsNothing);
+    await stop(tester);
+  });
 }

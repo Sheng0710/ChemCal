@@ -45,6 +45,10 @@ class MainActivity : FlutterActivity() {
 
     private fun readIncoming(intent: Intent?): Map<String, String>? {
         if (intent == null) return null
+        // Reopening ChemCal from the Recents screen replays the intent that
+        // first launched it. That share was already handled, so ignore it,
+        // or the same formula would be offered for import again.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
         return try {
             when (intent.action) {
                 Intent.ACTION_VIEW -> {
