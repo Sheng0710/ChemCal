@@ -259,10 +259,15 @@ keeps the working list short while leaving the library open-ended.
 
 | Pack | Contents |
 |---|---|
-| **Stoichiometry & solutions** | Molar mass, % composition, mass/moles/particles, equation balancing, limiting reagent, theoretical and percent yield, molarity, molality, normality, dilution, ppm/ppb, pH/pOH/pKa, ideal gas law, compressibility. |
+| **Stoichiometry & solutions** | Moles from mass, molarity, molality, normality, dilution, mass fraction, ppm, percent yield, pH, pH/pOH, Henderson–Hasselbalch, ideal gas law, compressibility, density. Molar mass and % composition live in the species tool; **equation balancing and limiting reagent** are algorithms over a whole reaction, so they also move to the species tool (Plan 4). |
 | **Fluids & transport** | Reynolds, Prandtl, Nusselt, Schmidt, Sherwood; Darcy–Weisbach; Colebrook–White and explicit friction-factor correlations; pipe pressure drop; pump head, hydraulic power and NPSH; Bernoulli; terminal settling velocity. |
 | **Heat, mass transfer & thermo** | Sensible and latent heat duty; LMTD with correction factor; heat-exchanger area and effectiveness-NTU; overall U from resistances; Antoine vapour pressure; Raoult and Henry; relative volatility; isothermal flash. |
 | **Reactors & unit ops** | Conversion, selectivity, yield; Arrhenius; batch, CSTR and PFR sizing; space time and residence time; mass and energy balance around a unit; Fenske minimum stages; Underwood minimum reflux. |
+
+Each worked example's expected value is computed by an independent Python
+reference implementation (unit conversions written by hand) and the engine
+must reproduce it from the expression text alone; citations name the
+textbook and chapter, without invented page numbers.
 
 Each catalogue entry carries: id, version, name, category, expression,
 variable definitions with units and typical ranges, a **literature
