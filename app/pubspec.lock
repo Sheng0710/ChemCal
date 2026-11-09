@@ -113,6 +113,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.4"
+  chemcal_catalogue:
+    dependency: "direct main"
+    description:
+      path: "../packages/chemcal_catalogue"
+      relative: true
+    source: path
+    version: "0.1.0"
   chemcal_engine:
     dependency: "direct main"
     description:

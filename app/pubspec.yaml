@@ -7,6 +7,8 @@ environment:
   sdk: ^3.13.7
 
 dependencies:
+  chemcal_catalogue:
+    path: ../packages/chemcal_catalogue
   chemcal_engine:
     path: ../packages/chemcal_engine
   drift: ^2.35.3

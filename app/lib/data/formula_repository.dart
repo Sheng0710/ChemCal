@@ -85,6 +85,15 @@ class FormulaRepository {
     });
   }
 
+  /// Ids of catalogue entries already in the workspace, so the catalogue can
+  /// show "In my formulas" rather than offering a silent duplicate.
+  Stream<Set<String>> watchCatalogueIds() => watchAll().map(
+    (entries) => {
+      for (final e in entries)
+        if (!e.isBroken && e.doc.catalogueId != null) e.doc.catalogueId!,
+    },
+  );
+
   Future<FormulaEntry?> byId(String id) async {
     final row = await (_db.select(
       _db.formulas,
