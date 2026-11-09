@@ -130,7 +130,8 @@ const List<CataloguePack> cataloguePacks = [
         description: '',
         expression: 'w = mi / mt',
         variables: [
-          CatalogueVariable(symbol: 'w', name: 'Mass fraction', unit: '1'),
+          CatalogueVariable(
+              symbol: 'w', name: 'Mass fraction', unit: '1', defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'mi', name: 'Mass of component', unit: 'kg'),
           CatalogueVariable(symbol: 'mt', name: 'Total mass', unit: 'kg'),
@@ -224,7 +225,8 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(
               symbol: 'z', name: 'Equivalents per mole', unit: '1'),
         ],
-        citation: 'Atkins & de Paula, Physical Chemistry, 11th ed., ch. 6',
+        citation:
+            'Harris, Quantitative Chemical Analysis, 9th ed., acid-base equilibria',
         validity:
             'z depends on the reaction (e.g. 2 for H2SO4 in full neutralisation).',
         example: WorkedExample(
@@ -254,7 +256,8 @@ const List<CataloguePack> cataloguePacks = [
               unit: 'mol/L',
               defaultValue: 1e-07),
         ],
-        citation: 'Atkins & de Paula, Physical Chemistry, 11th ed., ch. 6',
+        citation:
+            'Harris, Quantitative Chemical Analysis, 9th ed., acid-base equilibria',
         validity: 'Ideal (activity = concentration); dilute solutions.',
         example: WorkedExample(
           unknown: 'pH',
@@ -283,7 +286,8 @@ const List<CataloguePack> cataloguePacks = [
               unit: '1',
               defaultValue: 14.0),
         ],
-        citation: 'Atkins & de Paula, Physical Chemistry, 11th ed., ch. 6',
+        citation:
+            'Harris, Quantitative Chemical Analysis, 9th ed., acid-base equilibria',
         validity:
             'pKw = 14.00 at 25 °C only; it falls to about 13.26 at 50 °C.',
         example: WorkedExample(
@@ -312,7 +316,8 @@ const List<CataloguePack> cataloguePacks = [
               symbol: 'cA', name: 'Conjugate base', unit: 'mol/L'),
           CatalogueVariable(symbol: 'cHA', name: 'Weak acid', unit: 'mol/L'),
         ],
-        citation: 'Atkins & de Paula, Physical Chemistry, 11th ed., ch. 6',
+        citation:
+            'Harris, Quantitative Chemical Analysis, 9th ed., acid-base equilibria',
         validity: 'Buffers with both forms present well above 1e-3 mol/L.',
         example: WorkedExample(
           unknown: 'pH',
@@ -341,7 +346,7 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(symbol: 'T', name: 'Temperature', unit: 'K'),
         ],
         citation:
-            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., ch. 3',
+            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., volumetric properties of pure fluids',
         validity: 'Low pressure, well above the critical temperature (Z ≈ 1).',
         example: WorkedExample(
           unknown: 'V',
@@ -375,7 +380,7 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(symbol: 'T', name: 'Temperature', unit: 'K'),
         ],
         citation:
-            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., ch. 3',
+            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., volumetric properties of pure fluids',
         validity: 'Z from a generalised chart or an equation of state.',
         example: WorkedExample(
           unknown: 'P',
@@ -677,12 +682,12 @@ const List<CataloguePack> cataloguePacks = [
       ),
       CatalogueEntry(
         id: 'fluids.swamee_jain',
-        version: 1,
+        version: 2,
         pack: 'fluids',
         name: 'Swamee–Jain friction factor',
         category: 'Pipe flow',
         description: '',
-        expression: 'f = 0.25 / log10(eps / (3.7 * D) + 5.74 / Re^0.9)^2',
+        expression: '1 / sqrt(f) = -2 * log10(eps / (3.7 * D) + 5.74 / Re^0.9)',
         variables: [
           CatalogueVariable(
               symbol: 'f', name: 'Darcy friction factor', unit: '1'),
@@ -691,8 +696,7 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(symbol: 'D', name: 'Inside diameter', unit: 'm'),
           CatalogueVariable(symbol: 'Re', name: 'Reynolds number', unit: '1'),
         ],
-        citation:
-            'Green & Southard (eds.), Perry\'s Chemical Engineers\' Handbook, 9th ed., sec. 6',
+        citation: 'Swamee & Jain, J. Hydraulics Div. ASCE 102(HY5), 1976',
         validity:
             'Explicit fit to Colebrook within about 1% for 5000 < Re < 1e8 and 1e-6 < eps/D < 1e-2.',
         example: WorkedExample(
@@ -816,7 +820,11 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(symbol: 'rho', name: 'Density', unit: 'kg/m3'),
           CatalogueVariable(symbol: 'Q', name: 'Volumetric flow', unit: 'm3/s'),
           CatalogueVariable(symbol: 'H', name: 'Total head', unit: 'm'),
-          CatalogueVariable(symbol: 'eta', name: 'Pump efficiency', unit: '1'),
+          CatalogueVariable(
+              symbol: 'eta',
+              name: 'Pump efficiency',
+              unit: '1',
+              defaultValue: 0.7),
         ],
         citation:
             'McCabe, Smith & Harriott, Unit Operations of Chemical Engineering, 7th ed., ch. 8',
@@ -1161,11 +1169,18 @@ const List<CataloguePack> cataloguePacks = [
         expression:
             'eps = (1 - exp(-NTU * (1 - Cr))) / (1 - Cr * exp(-NTU * (1 - Cr)))',
         variables: [
-          CatalogueVariable(symbol: 'eps', name: 'Effectiveness', unit: '1'),
+          CatalogueVariable(
+              symbol: 'eps',
+              name: 'Effectiveness',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'NTU', name: 'Number of transfer units', unit: '1'),
           CatalogueVariable(
-              symbol: 'Cr', name: 'Capacity ratio Cmin/Cmax', unit: '1'),
+              symbol: 'Cr',
+              name: 'Capacity ratio Cmin/Cmax',
+              unit: '1',
+              defaultValue: 0.5),
         ],
         citation:
             'Bergman, Lavine, Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, 7th ed., ch. 11',
@@ -1259,7 +1274,7 @@ const List<CataloguePack> cataloguePacks = [
               symbol: 'T', name: 'Temperature', unit: '°C', defaultValue: 50.0),
         ],
         citation:
-            'Green & Southard (eds.), Perry\'s Chemical Engineers\' Handbook, 9th ed., sec. 2',
+            'Felder, Rousseau & Bullard, Elementary Principles of Chemical Processes, 4th ed., App. B (Antoine constants, mmHg and °C)',
         validity:
             'Constants are fitted for mmHg and °C over a stated range; do not extrapolate.',
         example: WorkedExample(
@@ -1294,7 +1309,7 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(symbol: 'T1', name: 'Temperature 1', unit: 'K'),
         ],
         citation:
-            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., ch. 6',
+            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., Clapeyron equation',
         validity:
             'dHv constant over the range; vapour ideal; liquid volume negligible.',
         example: WorkedExample(
@@ -1321,14 +1336,17 @@ const List<CataloguePack> cataloguePacks = [
         variables: [
           CatalogueVariable(symbol: 'p', name: 'Partial pressure', unit: 'kPa'),
           CatalogueVariable(
-              symbol: 'x', name: 'Liquid mole fraction', unit: '1'),
+              symbol: 'x',
+              name: 'Liquid mole fraction',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'Psat',
               name: 'Pure-component vapour pressure',
               unit: 'kPa'),
         ],
         citation:
-            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., ch. 10',
+            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., vapour/liquid equilibrium',
         validity: 'Ideal liquid solution, low pressure.',
         example: WorkedExample(
           unknown: 'p',
@@ -1357,10 +1375,13 @@ const List<CataloguePack> cataloguePacks = [
               name: 'Henry constant (mole-fraction basis)',
               unit: 'Pa'),
           CatalogueVariable(
-              symbol: 'x', name: 'Mole fraction of dissolved gas', unit: '1'),
+              symbol: 'x',
+              name: 'Mole fraction of dissolved gas',
+              unit: '1',
+              defaultValue: 1e-05),
         ],
         citation:
-            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., ch. 10',
+            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., vapour/liquid equilibrium',
         validity: 'Dilute solute; H depends strongly on temperature.',
         example: WorkedExample(
           unknown: 'x',
@@ -1385,13 +1406,25 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(
               symbol: 'alpha', name: 'Relative volatility', unit: '1'),
           CatalogueVariable(
-              symbol: 'y1', name: 'Vapour fraction of 1', unit: '1'),
+              symbol: 'y1',
+              name: 'Vapour fraction of 1',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
-              symbol: 'x1', name: 'Liquid fraction of 1', unit: '1'),
+              symbol: 'x1',
+              name: 'Liquid fraction of 1',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
-              symbol: 'y2', name: 'Vapour fraction of 2', unit: '1'),
+              symbol: 'y2',
+              name: 'Vapour fraction of 2',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
-              symbol: 'x2', name: 'Liquid fraction of 2', unit: '1'),
+              symbol: 'x2',
+              name: 'Liquid fraction of 2',
+              unit: '1',
+              defaultValue: 0.5),
         ],
         citation:
             'McCabe, Smith & Harriott, Unit Operations of Chemical Engineering, 7th ed., ch. 21',
@@ -1426,12 +1459,15 @@ const List<CataloguePack> cataloguePacks = [
               unit: '1',
               defaultValue: 0.5),
           CatalogueVariable(
-              symbol: 'z1', name: 'Feed mole fraction of 1', unit: '1'),
+              symbol: 'z1',
+              name: 'Feed mole fraction of 1',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(symbol: 'K1', name: 'K-value of 1', unit: '1'),
           CatalogueVariable(symbol: 'K2', name: 'K-value of 2', unit: '1'),
         ],
         citation:
-            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., ch. 10',
+            'Smith, Van Ness, Abbott & Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed., vapour/liquid equilibrium',
         validity:
             'Two components; K-values at flash T and P; requires K1 > 1 > K2 for a two-phase result.',
         example: WorkedExample(
@@ -1462,7 +1498,10 @@ const List<CataloguePack> cataloguePacks = [
         expression: 'X = (n0 - n) / n0',
         variables: [
           CatalogueVariable(
-              symbol: 'X', name: 'Fractional conversion', unit: '1'),
+              symbol: 'X',
+              name: 'Fractional conversion',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'n0', name: 'Initial or fed amount of A', unit: 'mol'),
           CatalogueVariable(
@@ -1588,7 +1627,8 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(symbol: 'V', name: 'Reactor volume', unit: 'm3'),
           CatalogueVariable(
               symbol: 'v0', name: 'Volumetric flow', unit: 'm3/s'),
-          CatalogueVariable(symbol: 'X', name: 'Conversion', unit: '1'),
+          CatalogueVariable(
+              symbol: 'X', name: 'Conversion', unit: '1', defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'k', name: 'First-order rate constant', unit: 's^-1'),
         ],
@@ -1622,7 +1662,8 @@ const List<CataloguePack> cataloguePacks = [
               symbol: 'v0', name: 'Volumetric flow', unit: 'm3/s'),
           CatalogueVariable(
               symbol: 'k', name: 'First-order rate constant', unit: 's^-1'),
-          CatalogueVariable(symbol: 'X', name: 'Conversion', unit: '1'),
+          CatalogueVariable(
+              symbol: 'X', name: 'Conversion', unit: '1', defaultValue: 0.5),
         ],
         citation:
             'Fogler, Elements of Chemical Reaction Engineering, 5th ed., ch. 5',
@@ -1650,7 +1691,8 @@ const List<CataloguePack> cataloguePacks = [
         expression: 't = -ln(1 - X) / k',
         variables: [
           CatalogueVariable(symbol: 't', name: 'Reaction time', unit: 's'),
-          CatalogueVariable(symbol: 'X', name: 'Conversion', unit: '1'),
+          CatalogueVariable(
+              symbol: 'X', name: 'Conversion', unit: '1', defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'k', name: 'First-order rate constant', unit: 's^-1'),
         ],
@@ -1678,7 +1720,8 @@ const List<CataloguePack> cataloguePacks = [
         expression: 't = X / (k * CA0 * (1 - X))',
         variables: [
           CatalogueVariable(symbol: 't', name: 'Reaction time', unit: 's'),
-          CatalogueVariable(symbol: 'X', name: 'Conversion', unit: '1'),
+          CatalogueVariable(
+              symbol: 'X', name: 'Conversion', unit: '1', defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'k',
               name: 'Second-order rate constant',
@@ -1747,13 +1790,24 @@ const List<CataloguePack> cataloguePacks = [
         expression: 'x3 = (m1 * x1 + m2 * x2) / (m1 + m2)',
         variables: [
           CatalogueVariable(
-              symbol: 'x3', name: 'Mixed mass fraction', unit: '1'),
+              symbol: 'x3',
+              name: 'Mixed mass fraction',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'm1', name: 'Stream 1 mass flow', unit: 'kg/s'),
-          CatalogueVariable(symbol: 'x1', name: 'Stream 1 fraction', unit: '1'),
+          CatalogueVariable(
+              symbol: 'x1',
+              name: 'Stream 1 fraction',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'm2', name: 'Stream 2 mass flow', unit: 'kg/s'),
-          CatalogueVariable(symbol: 'x2', name: 'Stream 2 fraction', unit: '1'),
+          CatalogueVariable(
+              symbol: 'x2',
+              name: 'Stream 2 fraction',
+              unit: '1',
+              defaultValue: 0.5),
         ],
         citation:
             'Felder, Rousseau & Bullard, Elementary Principles of Chemical Processes, 4th ed., ch. 4',
@@ -1821,9 +1875,15 @@ const List<CataloguePack> cataloguePacks = [
               name: 'Minimum number of theoretical stages',
               unit: '1'),
           CatalogueVariable(
-              symbol: 'xD', name: 'Light key in distillate', unit: '1'),
+              symbol: 'xD',
+              name: 'Light key in distillate',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
-              symbol: 'xB', name: 'Light key in bottoms', unit: '1'),
+              symbol: 'xB',
+              name: 'Light key in bottoms',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'alpha', name: 'Relative volatility', unit: '1'),
         ],
@@ -1856,8 +1916,15 @@ const List<CataloguePack> cataloguePacks = [
           CatalogueVariable(
               symbol: 'Rmin', name: 'Minimum reflux ratio', unit: '1'),
           CatalogueVariable(
-              symbol: 'xD', name: 'Light key in distillate', unit: '1'),
-          CatalogueVariable(symbol: 'xF', name: 'Light key in feed', unit: '1'),
+              symbol: 'xD',
+              name: 'Light key in distillate',
+              unit: '1',
+              defaultValue: 0.5),
+          CatalogueVariable(
+              symbol: 'xF',
+              name: 'Light key in feed',
+              unit: '1',
+              defaultValue: 0.5),
           CatalogueVariable(
               symbol: 'alpha', name: 'Relative volatility', unit: '1'),
         ],

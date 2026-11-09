@@ -396,4 +396,28 @@ void main() {
       expect(r.value, closeTo(99.997, 0.01));
     });
   });
+
+  group('Plan 3 review: a root next to a pole is still found', () {
+    test('CSTR conversion, written with the pole at X = 1', () {
+      final cstr = f('V = v0 * X / (k * (1 - X))',
+          [v('V', 'm3'), v('v0', 'm3/s'), v('X', '1'), v('k', 's^-1')]);
+      final r = solveFormula(cstr, 'X', const {
+        'V': InputValue(0.0546448087431694),
+        'v0': InputValue(1.6666666666666666e-4),
+        'k': InputValue(0.0122),
+      });
+      expect(r.value, closeTo(0.8, 1e-9));
+    });
+
+    test('from a starting value on the same grid', () {
+      final cstr = f('V = v0 * X / (k * (1 - X))',
+          [v('V', 'm3'), v('v0', 'm3/s'), v('X', '1', defaultValue: 0.5), v('k', 's^-1')]);
+      final r = solveFormula(cstr, 'X', const {
+        'V': InputValue(0.0546448087431694),
+        'v0': InputValue(1.6666666666666666e-4),
+        'k': InputValue(0.0122),
+      });
+      expect(r.value, closeTo(0.8, 1e-9));
+    });
+  });
 }

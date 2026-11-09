@@ -126,7 +126,17 @@ List<(double, double)> bracketCandidates(
     for (final i in order) {
       final y0 = values[i];
       final y1 = values[i + 1];
-      if (y0 == null || y1 == null) continue;
+      if (y0 == null && y1 == null) continue;
+      if (y0 == null || y1 == null) {
+        // One end is a pole or outside the domain (1 - X = 0 at X = 1, ln
+        // of a negative number). A root may sit between the valid end and
+        // that boundary, so probe towards it rather than skip the interval.
+        final from = y0 == null ? points[i + 1] : points[i];
+        final to = y0 == null ? points[i] : points[i + 1];
+        final bracket = _probeTowards(safe, from, to);
+        if (bracket != null) out.add(bracket);
+        continue;
+      }
       if (y0 == 0) {
         out.add((points[i], points[i]));
       } else if (y0.sign != y1.sign && y1 != 0) {
@@ -136,6 +146,33 @@ List<(double, double)> bracketCandidates(
   }
   if (safe(0) == 0) out.add((0, 0));
   return out;
+}
+
+/// Walks from [from] (where [f] is valid) towards [to] (where it is not) at
+/// points `from + (to - from)(1 - 2^-k)`, returning the first pair of
+/// consecutive valid samples that change sign. Null when none does before
+/// the samples become indistinguishable from [to].
+(double, double)? _probeTowards(
+  double? Function(double) f,
+  double from,
+  double to,
+) {
+  var previousX = from;
+  var previousY = f(from);
+  if (previousY == null) return null;
+  for (var k = 1; k <= 52; k++) {
+    final x = from + (to - from) * (1 - math.pow(2.0, -k));
+    if (x == previousX || x == to) break;
+    final y = f(x);
+    if (y == null) continue;
+    if (y == 0) return (x, x);
+    if (y.sign != previousY!.sign) {
+      return previousX < x ? (previousX, x) : (x, previousX);
+    }
+    previousX = x;
+    previousY = y;
+  }
+  return null;
 }
 
 /// The nearest bracket from [bracketCandidates], or a [SolverError] when

@@ -397,9 +397,14 @@ Material 3, with field conditions driving the choices:
 Test-driven throughout, with the pure-Dart engine making exhaustive
 numerical testing cheap.
 
-- **Golden-value tests** for every catalogue formula against published
-  worked examples, with the source cited in the test itself. A formula
-  does not ship without one.
+- **Golden-value tests** for every catalogue formula: the expected answer
+  comes from an independent Python reference implementation (§5), and the
+  engine must reproduce it from the expression text alone. A formula does
+  not ship without one.
+- **Round-trip tests** for every catalogue formula: each worked example's
+  answer is fed back in and every other variable is solved for in turn,
+  which catches a squared form choosing the wrong root and roots the
+  solver cannot reach.
 - **Monte Carlo verification of uncertainty.** For a sample of formulas,
   the analytic AD propagation is checked against a Monte Carlo
   simulation of the same calculation. This catches propagation errors

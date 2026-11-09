@@ -1,6 +1,10 @@
 """Generates lib/src/packs.g.dart from tool/catalogue.py.
 
-    python tool/generate_catalogue.py
+    PYTHONIOENCODING=utf-8 python tool/generate_catalogue.py
+    dart format lib/src/packs.g.dart
+
+The committed file is the formatted output; regenerate and format after
+every change to catalogue.py, then run the tests.
 
 Each worked example's expected value is computed here by the entry's
 independent Python `reference` function, never by the engine.
