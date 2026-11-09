@@ -1,0 +1,16 @@
+name: chemcal_catalogue
+description: Built-in formula packs for ChemCal.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  chemcal_engine:
+    path: ../chemcal_engine
+  meta: ^1.15.0
+
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^4.0.0
