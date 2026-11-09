@@ -73,6 +73,27 @@ class _FormulaEditorScreenState extends State<FormulaEditorScreen> {
     _editor!.setExpression(next);
   }
 
+  Future<bool> _confirmDiscard() async {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Discard changes?'),
+        content: const Text('Your edits to this formula have not been saved.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep editing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    return discard ?? false;
+  }
+
   Future<void> _save() async {
     final services = AppScope.of(context);
     final doc = _editor!.build();
@@ -93,102 +114,112 @@ class _FormulaEditorScreenState extends State<FormulaEditorScreen> {
     final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: editor,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(editor.isEditing ? 'Edit formula' : 'New formula'),
-          actions: [
-            IconButton(
-              key: const Key('editor-save'),
-              tooltip: 'Save',
-              icon: const Icon(Icons.check),
-              onPressed: editor.isValid ? _save : null,
-            ),
-          ],
-        ),
-        // A Column in a scroll view builds every field, unlike a lazy
-        // ListView, so variable cards below the fold always exist.
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                key: const Key('editor-name'),
-                controller: _name,
-                decoration: const InputDecoration(labelText: 'Name'),
-                onChanged: editor.setName,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('editor-category'),
-                controller: _category,
-                decoration: const InputDecoration(
-                  labelText: 'Category (optional)',
-                ),
-                onChanged: editor.setCategory,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('editor-expression'),
-                controller: _expression,
-                autocorrect: false,
-                enableSuggestions: false,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 18),
-                decoration: const InputDecoration(
-                  labelText: 'Formula',
-                  hintText: 'Re = rho * v * D / mu',
-                ),
-                onChanged: editor.setExpression,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final k in _keypad)
-                    ActionChip(
-                      label: Text(
-                        k,
-                        style: const TextStyle(fontFamily: 'monospace'),
-                      ),
-                      onPressed: () => _insert(k),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Container(
-                key: const Key('editor-status'),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: editor.isValid
-                      ? theme.colorScheme.primaryContainer
-                      : theme.colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  editor.problem ?? 'Ready to save',
-                  style: TextStyle(
-                    color: editor.isValid
-                        ? theme.colorScheme.onPrimaryContainer
-                        : theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              if (editor.variables.isNotEmpty)
-                Text('Variables', style: theme.textTheme.titleMedium),
-              for (final v in editor.variables)
-                _VariableCard(
-                  key: ValueKey('card-${v.symbol}'),
-                  editor: editor,
-                  variable: v,
-                ),
-              const SizedBox(height: 8),
-              Text(
-                'Use ΔK or Δ°C for a temperature difference, and K or °C for a temperature.',
-                style: theme.textTheme.bodySmall,
+      // Back gestures and the back button ask before throwing away unsaved
+      // work. Saving pops with Navigator.pop, which PopScope does not block.
+      builder: (context, _) => PopScope(
+        canPop: !editor.isDirty,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final navigator = Navigator.of(context);
+          if (await _confirmDiscard()) navigator.pop();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(editor.isEditing ? 'Edit formula' : 'New formula'),
+            actions: [
+              IconButton(
+                key: const Key('editor-save'),
+                tooltip: 'Save',
+                icon: const Icon(Icons.check),
+                onPressed: editor.isValid ? _save : null,
               ),
             ],
+          ),
+          // A Column in a scroll view builds every field, unlike a lazy
+          // ListView, so variable cards below the fold always exist.
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const Key('editor-name'),
+                  controller: _name,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                  onChanged: editor.setName,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('editor-category'),
+                  controller: _category,
+                  decoration: const InputDecoration(
+                    labelText: 'Category (optional)',
+                  ),
+                  onChanged: editor.setCategory,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('editor-expression'),
+                  controller: _expression,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 18),
+                  decoration: const InputDecoration(
+                    labelText: 'Formula',
+                    hintText: 'Re = rho * v * D / mu',
+                  ),
+                  onChanged: editor.setExpression,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final k in _keypad)
+                      ActionChip(
+                        label: Text(
+                          k,
+                          style: const TextStyle(fontFamily: 'monospace'),
+                        ),
+                        onPressed: () => _insert(k),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  key: const Key('editor-status'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: editor.isValid
+                        ? theme.colorScheme.primaryContainer
+                        : theme.colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    editor.problem ?? 'Ready to save',
+                    style: TextStyle(
+                      color: editor.isValid
+                          ? theme.colorScheme.onPrimaryContainer
+                          : theme.colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (editor.variables.isNotEmpty)
+                  Text('Variables', style: theme.textTheme.titleMedium),
+                for (final v in editor.variables)
+                  _VariableCard(
+                    key: ValueKey('card-${v.symbol}'),
+                    editor: editor,
+                    variable: v,
+                  ),
+                const SizedBox(height: 8),
+                Text(
+                  'Use ΔK or Δ°C for a temperature difference, and K or °C for a temperature.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -317,13 +348,15 @@ class _VariableCardState extends State<_VariableCard> {
                     key: Key('var-default-$_symbol'),
                     controller: _default,
                     keyboardType: numeric,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Default value',
+                      errorText:
+                          widget.editor.fieldError('default-$_symbol') == null
+                          ? null
+                          : 'Not a valid number',
                     ),
-                    onChanged: (t) => widget.editor.updateVariable(
-                      _symbol,
-                      (v) => v.copyWith(defaultValue: () => parseUserNumber(t)),
-                    ),
+                    onChanged: (t) =>
+                        widget.editor.setDefaultValueText(_symbol, t),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -332,13 +365,16 @@ class _VariableCardState extends State<_VariableCard> {
                     key: Key('var-uncertainty-$_symbol'),
                     controller: _uncertainty,
                     keyboardType: numeric,
-                    decoration: const InputDecoration(labelText: 'Default ±'),
-                    onChanged: (t) => widget.editor.updateVariable(
-                      _symbol,
-                      (v) => v.copyWith(
-                        defaultUncertainty: parseUserNumber(t)?.abs() ?? 0,
-                      ),
+                    decoration: InputDecoration(
+                      labelText: 'Default ±',
+                      errorText:
+                          widget.editor.fieldError('uncertainty-$_symbol') ==
+                              null
+                          ? null
+                          : 'Not a valid uncertainty',
                     ),
+                    onChanged: (t) =>
+                        widget.editor.setDefaultUncertaintyText(_symbol, t),
                   ),
                 ),
               ],

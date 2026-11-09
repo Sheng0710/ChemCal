@@ -73,9 +73,9 @@ void main() {
     expect(r.value, closeTo(0.05, 1e-12));
   });
 
-  test('the unknown row unit is the output unit', () {
+  test("the result is shown in the unknown's output unit", () {
     c.setUnknown('D');
-    c.setUnit('D', 'mm');
+    c.setOutputUnit('D', 'mm');
     c.setValueText('Re', '99800');
     c.setValueText('v', '2');
     c.setValueText('mu', '0.001');

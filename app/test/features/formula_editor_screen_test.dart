@@ -11,10 +11,12 @@ void main() {
 
   Future<void> start(WidgetTester tester, {FormulaDoc? initial}) async {
     services = memoryServices();
-    await tester.pumpWidget(AppScope(
-      services: services,
-      child: MaterialApp(home: FormulaEditorScreen(initial: initial)),
-    ));
+    await tester.pumpWidget(
+      AppScope(
+        services: services,
+        child: MaterialApp(home: FormulaEditorScreen(initial: initial)),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -30,10 +32,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  String status(WidgetTester tester) =>
-      tester.widget<Text>(find.descendant(of: find.byKey(const Key('editor-status')), matching: find.byType(Text))).data!;
+  String status(WidgetTester tester) => tester
+      .widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('editor-status')),
+          matching: find.byType(Text),
+        ),
+      )
+      .data!;
 
-  testWidgets('typing an expression creates a row per variable', (tester) async {
+  testWidgets('typing an expression creates a row per variable', (
+    tester,
+  ) async {
     await start(tester);
     await type(tester, 'editor-expression', 'Re = rho * v * D / mu');
     for (final s in ['Re', 'rho', 'v', 'D', 'mu']) {
@@ -42,7 +52,9 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('status explains the problem until the formula is valid', (tester) async {
+  testWidgets('status explains the problem until the formula is valid', (
+    tester,
+  ) async {
     await start(tester);
     await type(tester, 'editor-name', 'Reynolds');
     await type(tester, 'editor-expression', 'Re = rho * v * D / mu');
@@ -64,14 +76,18 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('save is disabled until valid, then stores the formula', (tester) async {
+  testWidgets('save is disabled until valid, then stores the formula', (
+    tester,
+  ) async {
     await start(tester);
     final save = find.byKey(const Key('editor-save'));
     expect(tester.widget<IconButton>(save).onPressed, isNull);
     await type(tester, 'editor-name', 'Doubling');
     await type(tester, 'editor-expression', 'y = 2 * x');
     await tester.tap(save);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
     final all = await tester.runAsync(() => services.formulas.watchAll().first);
     expect(all!.single.doc.name, 'Doubling');
@@ -83,19 +99,26 @@ void main() {
     await type(tester, 'editor-expression', 'y = x');
     await tester.tap(find.widgetWithText(ActionChip, 'sqrt('));
     await tester.pumpAndSettle();
-    final field = tester.widget<TextField>(find.byKey(const Key('editor-expression')));
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('editor-expression')),
+    );
     expect(field.controller!.text, 'y = xsqrt(');
     await stop(tester);
   });
 
   testWidgets('editing shows the existing formula', (tester) async {
-    await start(tester,
-        initial: const FormulaDoc(
-          id: 'f',
-          name: 'Doubling',
-          expression: 'y = 2 * x',
-          variables: [VariableDoc(symbol: 'y', unit: 'm'), VariableDoc(symbol: 'x', unit: 'm')],
-        ));
+    await start(
+      tester,
+      initial: const FormulaDoc(
+        id: 'f',
+        name: 'Doubling',
+        expression: 'y = 2 * x',
+        variables: [
+          VariableDoc(symbol: 'y', unit: 'm'),
+          VariableDoc(symbol: 'x', unit: 'm'),
+        ],
+      ),
+    );
     expect(find.text('Edit formula'), findsOneWidget);
     expect(find.text('Doubling'), findsOneWidget);
     expect(status(tester), 'Ready to save');

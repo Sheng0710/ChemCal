@@ -24,15 +24,17 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
   }
 
   void _search(String query) => setState(() {
-        _query = query;
-        _stream = AppScope.of(context).formulas.watchAll(query: query);
-      });
+    _query = query;
+    _stream = AppScope.of(context).formulas.watchAll(query: query);
+  });
 
-  Future<void> _open(FormulaDoc doc) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => CalculatorScreen(doc: doc)));
+  Future<void> _open(FormulaDoc doc) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => CalculatorScreen(doc: doc)));
 
   Future<void> _edit([FormulaDoc? doc]) => Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => FormulaEditorScreen(initial: doc)));
+    MaterialPageRoute<void>(builder: (_) => FormulaEditorScreen(initial: doc)),
+  );
 
   Future<void> _confirmDelete(FormulaDoc doc) async {
     final services = AppScope.of(context);
@@ -42,8 +44,14 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
         title: Text('Delete "${doc.name}"?'),
         content: const Text('Saved history for this formula is kept.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -77,6 +85,17 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
             child: StreamBuilder<List<FormulaEntry>>(
               stream: _stream,
               builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(
+                        'Could not load formulas: ${snapshot.error}',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
                 if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -87,13 +106,19 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
                   itemCount: entries.length,
                   itemBuilder: (context, i) {
                     final entry = entries[i];
+                    if (entry.isBroken) return _BrokenTile(entry: entry);
                     final doc = entry.doc;
                     return ListTile(
                       leading: IconButton(
                         key: Key('favourite-${doc.id}'),
                         tooltip: entry.favourite ? 'Unstar' : 'Star',
-                        icon: Icon(entry.favourite ? Icons.star : Icons.star_border),
-                        onPressed: () => services.formulas.setFavourite(doc.id, !entry.favourite),
+                        icon: Icon(
+                          entry.favourite ? Icons.star : Icons.star_border,
+                        ),
+                        onPressed: () => services.formulas.setFavourite(
+                          doc.id,
+                          !entry.favourite,
+                        ),
                       ),
                       title: Text(doc.name),
                       subtitle: Text(
@@ -124,6 +149,29 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
   }
 }
 
+/// A stored formula that could not be read. Listed with the reason and a
+/// delete action, so one damaged row never hides the rest of the list.
+class _BrokenTile extends StatelessWidget {
+  const _BrokenTile({required this.entry});
+  final FormulaEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      leading: Icon(Icons.warning_amber, color: theme.colorScheme.error),
+      title: Text(entry.name),
+      subtitle: Text("Can't open: ${entry.problem}"),
+      trailing: IconButton(
+        key: Key('delete-broken-${entry.id}'),
+        tooltip: 'Delete',
+        icon: const Icon(Icons.delete_outline),
+        onPressed: () => AppScope.of(context).formulas.delete(entry.id),
+      ),
+    );
+  }
+}
+
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.query});
   final String query;
@@ -140,9 +188,17 @@ class _EmptyState extends StatelessWidget {
               ? [
                   Text('No formulas yet', style: theme.textTheme.titleLarge),
                   const SizedBox(height: 8),
-                  const Text('Tap New formula to write your first one.', textAlign: TextAlign.center),
+                  const Text(
+                    'Tap New formula to write your first one.',
+                    textAlign: TextAlign.center,
+                  ),
                 ]
-              : [Text('No formulas match "$query"', style: theme.textTheme.titleMedium)],
+              : [
+                  Text(
+                    'No formulas match "$query"',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ],
         ),
       ),
     );

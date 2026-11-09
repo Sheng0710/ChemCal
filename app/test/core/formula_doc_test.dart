@@ -3,18 +3,23 @@ import 'package:chemcal_engine/chemcal_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 FormulaDoc reynolds() => const FormulaDoc(
-      id: 'abc',
-      name: 'Reynolds number',
-      category: 'Fluids',
-      expression: 'Re = rho * v * D / mu',
-      variables: [
-        VariableDoc(symbol: 'Re', unit: '1'),
-        VariableDoc(symbol: 'rho', name: 'Density', unit: 'kg/m3', defaultValue: 998),
-        VariableDoc(symbol: 'v', unit: 'm/s', defaultUncertainty: 0.02),
-        VariableDoc(symbol: 'D', unit: 'm'),
-        VariableDoc(symbol: 'mu', unit: 'Pa*s'),
-      ],
-    );
+  id: 'abc',
+  name: 'Reynolds number',
+  category: 'Fluids',
+  expression: 'Re = rho * v * D / mu',
+  variables: [
+    VariableDoc(symbol: 'Re', unit: '1'),
+    VariableDoc(
+      symbol: 'rho',
+      name: 'Density',
+      unit: 'kg/m3',
+      defaultValue: 998,
+    ),
+    VariableDoc(symbol: 'v', unit: 'm/s', defaultUncertainty: 0.02),
+    VariableDoc(symbol: 'D', unit: 'm'),
+    VariableDoc(symbol: 'mu', unit: 'Pa*s'),
+  ],
+);
 
 void main() {
   test('JSON round-trip is lossless', () {
@@ -27,7 +32,10 @@ void main() {
   });
 
   test('catalogue provenance survives the round-trip', () {
-    final doc = reynolds().copyWith(catalogueId: 'fluids.reynolds', catalogueVersion: 2);
+    final doc = reynolds().copyWith(
+      catalogueId: 'fluids.reynolds',
+      catalogueVersion: 2,
+    );
     final back = FormulaDoc.decode(doc.encode());
     expect(back.catalogueId, 'fluids.reynolds');
     expect(back.catalogueVersion, 2);
@@ -37,8 +45,13 @@ void main() {
     final json = reynolds().toJson()..['schema'] = 99;
     expect(
       () => FormulaDoc.fromJson(json),
-      throwsA(isA<FormatException>()
-          .having((e) => e.message, 'message', contains('newer'))),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('newer'),
+        ),
+      ),
     );
   });
 
@@ -46,8 +59,13 @@ void main() {
     final json = reynolds().toJson()..remove('expression');
     expect(
       () => FormulaDoc.fromJson(json),
-      throwsA(isA<FormatException>()
-          .having((e) => e.message, 'message', contains('expression'))),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('expression'),
+        ),
+      ),
     );
     final bad = reynolds().toJson()..['variables'] = 'nope';
     expect(() => FormulaDoc.fromJson(bad), throwsA(isA<FormatException>()));

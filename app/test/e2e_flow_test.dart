@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/test_services.dart';
 
 Future<void> settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -18,7 +20,10 @@ void main() {
     await tester.tap(find.text('New formula'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('editor-name')), 'Doubling');
-    await tester.enterText(find.byKey(const Key('editor-expression')), 'y = 2 * x');
+    await tester.enterText(
+      find.byKey(const Key('editor-expression')),
+      'y = 2 * x',
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('var-unit-y')), 'm');
     await tester.enterText(find.byKey(const Key('var-unit-x')), 'm');

@@ -25,10 +25,15 @@ void main() {
 
   Future<void> start(WidgetTester tester) async {
     services = memoryServices();
-    await tester.pumpWidget(AppScope(
-      services: services,
-      child: MaterialApp(theme: buildTheme(Brightness.dark), home: const CalculatorScreen(doc: reynolds)),
-    ));
+    await tester.pumpWidget(
+      AppScope(
+        services: services,
+        child: MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: const CalculatorScreen(doc: reynolds),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -40,11 +45,18 @@ void main() {
   testWidgets('asks for the missing inputs first', (tester) async {
     await start(tester);
     expect(find.textContaining('Enter v, D, mu'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byKey(const Key('save-history'))).onPressed, isNull);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('save-history')))
+          .onPressed,
+      isNull,
+    );
     await stop(tester);
   });
 
-  testWidgets('shows the result as soon as the inputs are complete', (tester) async {
+  testWidgets('shows the result as soon as the inputs are complete', (
+    tester,
+  ) async {
     await start(tester);
     await tester.enterText(find.byKey(const Key('value-v')), '2');
     await tester.enterText(find.byKey(const Key('value-D')), '0.05');
@@ -54,7 +66,9 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('shows value ± uncertainty when an input has one', (tester) async {
+  testWidgets('shows value ± uncertainty when an input has one', (
+    tester,
+  ) async {
     await start(tester);
     await tester.enterText(find.byKey(const Key('value-v')), '2');
     await tester.tap(find.byKey(const Key('toggle-uncertainty-v')));
@@ -97,26 +111,37 @@ void main() {
     await tester.enterText(find.byKey(const Key('value-mu')), '0.001');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save-history')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Saved to history'), findsOneWidget);
-    final records = await tester.runAsync(() => services.history.watchRecent().first);
+    final records = await tester.runAsync(
+      () => services.history.watchRecent().first,
+    );
     expect(records!.single.value, closeTo(99800, 1e-6));
     await stop(tester);
   });
 
-  testWidgets('a caveat from the engine is shown under the result', (tester) async {
+  testWidgets('a caveat from the engine is shown under the result', (
+    tester,
+  ) async {
     services = memoryServices();
     const square = FormulaDoc(
       id: 's',
       name: 'Square',
       expression: 'x = (y - 10)^2',
-      variables: [VariableDoc(symbol: 'y', unit: '1'), VariableDoc(symbol: 'x', unit: '1')],
+      variables: [
+        VariableDoc(symbol: 'y', unit: '1'),
+        VariableDoc(symbol: 'x', unit: '1'),
+      ],
     );
-    await tester.pumpWidget(AppScope(
-      services: services,
-      child: const MaterialApp(home: CalculatorScreen(doc: square)),
-    ));
+    await tester.pumpWidget(
+      AppScope(
+        services: services,
+        child: const MaterialApp(home: CalculatorScreen(doc: square)),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('value-x')), '4');
     await tester.pumpAndSettle();

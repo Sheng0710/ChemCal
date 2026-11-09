@@ -57,10 +57,12 @@ class AppDatabase extends _$AppDatabase {
   /// clock, can close the database without waiting on timers that clock
   /// never fires.
   AppDatabase.memory()
-      : super(DatabaseConnection(
+    : super(
+        DatabaseConnection(
           NativeDatabase.memory(),
           closeStreamsSynchronously: true,
-        ));
+        ),
+      );
 
   @override
   int get schemaVersion => 1;

@@ -7,8 +7,10 @@ import 'package:flutter/foundation.dart';
 /// 32 lowercase hex characters from a cryptographically secure source.
 String newId() {
   final random = Random.secure();
-  return List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'))
-      .join();
+  return List.generate(
+    16,
+    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
 }
 
 String _string(Map<String, Object?> json, String key) {
@@ -35,12 +37,12 @@ class VariableDoc {
   });
 
   factory VariableDoc.fromJson(Map<String, Object?> json) => VariableDoc(
-        symbol: _string(json, 'symbol'),
-        name: (json['name'] as String?) ?? '',
-        unit: _string(json, 'unit'),
-        defaultValue: _optionalDouble(json, 'default'),
-        defaultUncertainty: _optionalDouble(json, 'uncertainty') ?? 0,
-      );
+    symbol: _string(json, 'symbol'),
+    name: (json['name'] as String?) ?? '',
+    unit: _string(json, 'unit'),
+    defaultValue: _optionalDouble(json, 'default'),
+    defaultUncertainty: _optionalDouble(json, 'uncertainty') ?? 0,
+  );
 
   final String symbol;
   final String name;
@@ -49,34 +51,33 @@ class VariableDoc {
   final double defaultUncertainty;
 
   Map<String, Object?> toJson() => {
-        'symbol': symbol,
-        'name': name,
-        'unit': unit,
-        'default': defaultValue,
-        'uncertainty': defaultUncertainty,
-      };
+    'symbol': symbol,
+    'name': name,
+    'unit': unit,
+    'default': defaultValue,
+    'uncertainty': defaultUncertainty,
+  };
 
   VariableSpec toSpec() => VariableSpec(
-        symbol: symbol,
-        name: name,
-        unit: unit,
-        defaultValue: defaultValue,
-        defaultUncertainty: defaultUncertainty,
-      );
+    symbol: symbol,
+    name: name,
+    unit: unit,
+    defaultValue: defaultValue,
+    defaultUncertainty: defaultUncertainty,
+  );
 
   VariableDoc copyWith({
     String? name,
     String? unit,
     double? Function()? defaultValue,
     double? defaultUncertainty,
-  }) =>
-      VariableDoc(
-        symbol: symbol,
-        name: name ?? this.name,
-        unit: unit ?? this.unit,
-        defaultValue: defaultValue == null ? this.defaultValue : defaultValue(),
-        defaultUncertainty: defaultUncertainty ?? this.defaultUncertainty,
-      );
+  }) => VariableDoc(
+    symbol: symbol,
+    name: name ?? this.name,
+    unit: unit ?? this.unit,
+    defaultValue: defaultValue == null ? this.defaultValue : defaultValue(),
+    defaultUncertainty: defaultUncertainty ?? this.defaultUncertainty,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -88,7 +89,8 @@ class VariableDoc {
       other.defaultUncertainty == defaultUncertainty;
 
   @override
-  int get hashCode => Object.hash(symbol, name, unit, defaultValue, defaultUncertainty);
+  int get hashCode =>
+      Object.hash(symbol, name, unit, defaultValue, defaultUncertainty);
 }
 
 /// A formula as stored on the device and as shared between devices.
@@ -162,26 +164,38 @@ class FormulaDoc {
   final int? catalogueVersion;
 
   Map<String, Object?> toJson() => {
-        'schema': schemaVersion,
-        'id': id,
-        'name': name,
-        'category': category,
-        'description': description,
-        'expression': expression,
-        'variables': [for (final v in variables) v.toJson()],
-        'catalogueId': catalogueId,
-        'catalogueVersion': catalogueVersion,
-      };
+    'schema': schemaVersion,
+    'id': id,
+    'name': name,
+    'category': category,
+    'description': description,
+    'expression': expression,
+    'variables': [for (final v in variables) v.toJson()],
+    'catalogueId': catalogueId,
+    'catalogueVersion': catalogueVersion,
+  };
 
   String encode() => jsonEncode(toJson());
 
   /// Validates and converts to an engine [Formula]. Throws [ChemCalError].
-  Formula toEngine({UnitRegistry? registry}) => Formula.parse(
-        name: name,
-        source: expression,
-        variables: [for (final v in variables) v.toSpec()],
-        registry: registry,
+  ///
+  /// A formula made only of constants (`k_B = R / N_A`) has nothing to
+  /// solve for, so it is refused here, where every path that stores or
+  /// opens a formula passes.
+  Formula toEngine({UnitRegistry? registry}) {
+    if (variables.isEmpty) {
+      throw const FormulaSyntaxError(
+        'the formula needs at least one variable to solve for; it uses only '
+        'constants',
       );
+    }
+    return Formula.parse(
+      name: name,
+      source: expression,
+      variables: [for (final v in variables) v.toSpec()],
+      registry: registry,
+    );
+  }
 
   FormulaDoc copyWith({
     String? id,
@@ -192,17 +206,16 @@ class FormulaDoc {
     List<VariableDoc>? variables,
     String? catalogueId,
     int? catalogueVersion,
-  }) =>
-      FormulaDoc(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        category: category ?? this.category,
-        description: description ?? this.description,
-        expression: expression ?? this.expression,
-        variables: variables ?? this.variables,
-        catalogueId: catalogueId ?? this.catalogueId,
-        catalogueVersion: catalogueVersion ?? this.catalogueVersion,
-      );
+  }) => FormulaDoc(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    category: category ?? this.category,
+    description: description ?? this.description,
+    expression: expression ?? this.expression,
+    variables: variables ?? this.variables,
+    catalogueId: catalogueId ?? this.catalogueId,
+    catalogueVersion: catalogueVersion ?? this.catalogueVersion,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -217,6 +230,14 @@ class FormulaDoc {
       other.catalogueVersion == catalogueVersion;
 
   @override
-  int get hashCode => Object.hash(id, name, category, description, expression,
-      Object.hashAll(variables), catalogueId, catalogueVersion);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    category,
+    description,
+    expression,
+    Object.hashAll(variables),
+    catalogueId,
+    catalogueVersion,
+  );
 }

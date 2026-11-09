@@ -7,21 +7,29 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/test_services.dart';
 
 FormulaDoc doc(String id, String name) => FormulaDoc(
-      id: id,
-      name: name,
-      expression: 'y = 2 * x',
-      variables: const [VariableDoc(symbol: 'y', unit: '1'), VariableDoc(symbol: 'x', unit: '1')],
-    );
+  id: id,
+  name: name,
+  expression: 'y = 2 * x',
+  variables: const [
+    VariableDoc(symbol: 'y', unit: '1'),
+    VariableDoc(symbol: 'x', unit: '1'),
+  ],
+);
 
 Future<void> settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
   late AppServices services;
 
-  Future<void> start(WidgetTester tester, [List<FormulaDoc> docs = const []]) async {
+  Future<void> start(
+    WidgetTester tester, [
+    List<FormulaDoc> docs = const [],
+  ]) async {
     services = memoryServices();
     await tester.runAsync(() async {
       for (final d in docs) {
@@ -44,7 +52,9 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('saved formulas are listed with their expression', (tester) async {
+  testWidgets('saved formulas are listed with their expression', (
+    tester,
+  ) async {
     await start(tester, [doc('1', 'Doubling')]);
     expect(find.text('Doubling'), findsOneWidget);
     expect(find.text('y = 2 * x'), findsOneWidget);

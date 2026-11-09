@@ -4,34 +4,65 @@ import 'package:flutter/foundation.dart';
 import '../core/formula_doc.dart';
 import 'database.dart';
 
+/// One workspace row. A row whose stored document cannot be read (made by
+/// a newer app, or damaged) is still listed, with [problem] saying why, so
+/// one bad row never hides the others and the user can delete it.
 @immutable
 class FormulaEntry {
   const FormulaEntry({
-    required this.doc,
+    required this.id,
+    required this.name,
+    required this.document,
     required this.favourite,
     required this.createdAt,
     required this.updatedAt,
+    this.problem,
   });
 
-  final FormulaDoc doc;
+  final String id;
+  final String name;
+
+  /// The stored document, or null when it could not be read.
+  final FormulaDoc? document;
   final bool favourite;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Why the stored document could not be read; null when it could.
+  final String? problem;
+
+  bool get isBroken => document == null;
+
+  /// The document. Check [isBroken] first.
+  FormulaDoc get doc =>
+      document ?? (throw StateError(problem ?? 'unreadable formula'));
 }
 
 class FormulaRepository {
   FormulaRepository(this._db, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
 
-  FormulaEntry _toEntry(FormulaRow row) => FormulaEntry(
-        doc: FormulaDoc.decode(row.payload),
-        favourite: row.favourite,
-        createdAt: row.createdAt.toUtc(),
-        updatedAt: row.updatedAt.toUtc(),
-      );
+  FormulaEntry _toEntry(FormulaRow row) {
+    FormulaDoc? doc;
+    String? problem;
+    try {
+      doc = FormulaDoc.decode(row.payload);
+    } on FormatException catch (e) {
+      problem = e.message;
+    }
+    return FormulaEntry(
+      id: row.id,
+      name: row.name,
+      document: doc,
+      problem: problem,
+      favourite: row.favourite,
+      createdAt: row.createdAt.toUtc(),
+      updatedAt: row.updatedAt.toUtc(),
+    );
+  }
 
   /// Favourites first, then by name ignoring case. [query] matches name,
   /// category or expression, ignoring case. The workspace is small, so
@@ -39,23 +70,25 @@ class FormulaRepository {
   Stream<List<FormulaEntry>> watchAll({String query = ''}) {
     final needle = query.trim().toLowerCase();
     return _db.select(_db.formulas).watch().map((rows) {
-      final entries = rows.map(_toEntry).where((e) {
-        if (needle.isEmpty) return true;
-        return e.doc.name.toLowerCase().contains(needle) ||
-            e.doc.category.toLowerCase().contains(needle) ||
-            e.doc.expression.toLowerCase().contains(needle);
-      }).toList()
-        ..sort((a, b) {
-          if (a.favourite != b.favourite) return a.favourite ? -1 : 1;
-          return a.doc.name.toLowerCase().compareTo(b.doc.name.toLowerCase());
-        });
+      final entries =
+          rows.map(_toEntry).where((e) {
+            if (needle.isEmpty) return true;
+            if (e.name.toLowerCase().contains(needle)) return true;
+            if (e.isBroken) return false;
+            return e.doc.category.toLowerCase().contains(needle) ||
+                e.doc.expression.toLowerCase().contains(needle);
+          }).toList()..sort((a, b) {
+            if (a.favourite != b.favourite) return a.favourite ? -1 : 1;
+            return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          });
       return entries;
     });
   }
 
   Future<FormulaEntry?> byId(String id) async {
-    final row = await (_db.select(_db.formulas)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.formulas,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _toEntry(row);
   }
 
@@ -65,7 +98,9 @@ class FormulaRepository {
     doc.toEngine();
     final now = _clock();
     final existing = await byId(doc.id);
-    await _db.into(_db.formulas).insertOnConflictUpdate(
+    await _db
+        .into(_db.formulas)
+        .insertOnConflictUpdate(
           FormulasCompanion.insert(
             id: doc.id,
             name: doc.name,
@@ -82,6 +117,7 @@ class FormulaRepository {
       (_db.delete(_db.formulas)..where((t) => t.id.equals(id))).go();
 
   Future<void> setFavourite(String id, bool favourite) =>
-      (_db.update(_db.formulas)..where((t) => t.id.equals(id)))
-          .write(FormulasCompanion(favourite: Value(favourite)));
+      (_db.update(_db.formulas)..where((t) => t.id.equals(id))).write(
+        FormulasCompanion(favourite: Value(favourite)),
+      );
 }

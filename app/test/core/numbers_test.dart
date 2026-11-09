@@ -30,7 +30,18 @@ void main() {
     });
 
     test('half-typed input is incomplete, not an error', () {
-      for (final s in ['', ' ', '-', '+', '.', '1e', '1e-', 'e5', '1.2.3', 'abc']) {
+      for (final s in [
+        '',
+        ' ',
+        '-',
+        '+',
+        '.',
+        '1e',
+        '1e-',
+        'e5',
+        '1.2.3',
+        'abc',
+      ]) {
         expect(parseUserNumber(s), isNull, reason: '"$s"');
       }
     });
@@ -79,7 +90,10 @@ void main() {
   group('formatWithUncertainty', () {
     test('uncertainty to two figures, value to the same place', () {
       expect(formatWithUncertainty(49.036, 0.0981), '49.036 ± 0.098');
-      expect(formatWithUncertainty(0.0201203059, 0.0000245649), '0.020120 ± 0.000025');
+      expect(
+        formatWithUncertainty(0.0201203059, 0.0000245649),
+        '0.020120 ± 0.000025',
+      );
       expect(formatWithUncertainty(-5, 0.5), '-5.00 ± 0.50');
     });
 
@@ -108,7 +122,10 @@ void main() {
 
     test('an exact value falls back to formatValue', () {
       expect(formatWithUncertainty(273.150371, 0), '273.15');
-      expect(formatWithUncertainty(273.150371, 0, exactSigFigs: 9), '273.150371');
+      expect(
+        formatWithUncertainty(273.150371, 0, exactSigFigs: 9),
+        '273.150371',
+      );
     });
 
     test('an uncertainty below double resolution never throws', () {

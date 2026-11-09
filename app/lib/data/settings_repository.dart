@@ -15,10 +15,9 @@ class SettingsRepository {
           .watchSingleOrNull()
           .map((row) => row?.value);
 
-  Future<void> _set(String key, String value) =>
-      _db.into(_db.settings).insertOnConflictUpdate(
-            SettingsCompanion.insert(key: key, value: value),
-          );
+  Future<void> _set(String key, String value) => _db
+      .into(_db.settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
   Stream<int> watchSigFigs() =>
       _watch(_sigFigsKey).map((v) => int.tryParse(v ?? '') ?? 6);
@@ -26,9 +25,9 @@ class SettingsRepository {
   Future<void> setSigFigs(int value) =>
       _set(_sigFigsKey, value.clamp(2, 12).toString());
 
-  Stream<ThemeChoice> watchTheme() => _watch(_themeKey).map(
-        (v) => ThemeChoice.values.asNameMap()[v] ?? ThemeChoice.dark,
-      );
+  Stream<ThemeChoice> watchTheme() =>
+      _watch(_themeKey)
+          .map((v) => ThemeChoice.values.asNameMap()[v] ?? ThemeChoice.dark);
 
   Future<void> setTheme(ThemeChoice choice) => _set(_themeKey, choice.name);
 }

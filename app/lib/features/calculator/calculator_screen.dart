@@ -18,10 +18,19 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   CalculatorController? _controller;
   late FormulaDoc _doc = widget.doc;
 
+  /// Bumped whenever a new controller is made, so every input row is
+  /// rebuilt with fresh text fields bound to that controller. Keying on the
+  /// document instead would keep stale rows when an edit is saved
+  /// unchanged, because an equal document has an equal hash.
+  int _generation = 0;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller ??= CalculatorController(_doc, registry: AppScope.of(context).registry);
+    _controller ??= CalculatorController(
+      _doc,
+      registry: AppScope.of(context).registry,
+    );
   }
 
   @override
@@ -35,21 +44,27 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       MaterialPageRoute(builder: (_) => FormulaEditorScreen(initial: _doc)),
     );
     if (updated == null || !mounted) return;
+    final previous = _controller!;
+    final next = CalculatorController(
+      updated,
+      registry: AppScope.of(context).registry,
+    )..carryOverFrom(previous);
     setState(() {
-      _controller?.dispose();
       _doc = updated;
-      _controller = CalculatorController(updated, registry: AppScope.of(context).registry);
+      _controller = next;
+      _generation++;
     });
+    previous.dispose();
   }
 
   Future<void> _save(CalcResult state) async {
     final controller = _controller!;
     await AppScope.of(context).history.record(
-          formula: _doc,
-          unknown: controller.unknown,
-          inputs: controller.lastInputs,
-          result: state.result,
-        );
+      formula: _doc,
+      unknown: controller.unknown,
+      inputs: controller.lastInputs,
+      result: state.result,
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Saved to history')));
@@ -62,7 +77,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       appBar: AppBar(
         title: Text(_doc.name),
         actions: [
-          IconButton(tooltip: 'Edit formula', icon: const Icon(Icons.edit), onPressed: _edit),
+          IconButton(
+            tooltip: 'Edit formula',
+            icon: const Icon(Icons.edit),
+            onPressed: _edit,
+          ),
         ],
       ),
       body: ListenableBuilder(
@@ -75,14 +94,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               const Divider(height: 1),
               Expanded(
                 child: ListView(
-                  key: ValueKey(_doc.hashCode),
+                  key: ValueKey(_generation),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
-                    Text(_doc.expression,
-                        style: const TextStyle(fontFamily: 'monospace', fontSize: 16)),
+                    Text(
+                      _doc.expression,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 16,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     for (final v in _doc.variables)
-                      _VariableRow(key: ValueKey('row-${v.symbol}'), controller: controller, variable: v),
+                      _VariableRow(
+                        key: ValueKey('row-${v.symbol}'),
+                        controller: controller,
+                        variable: v,
+                      ),
                   ],
                 ),
               ),
@@ -94,7 +122,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       key: const Key('save-history'),
-                      onPressed: state is CalcResult ? () => _save(state) : null,
+                      onPressed: state is CalcResult
+                          ? () => _save(state)
+                          : null,
                       icon: const Icon(Icons.bookmark_add_outlined),
                       label: const Text('Save to history'),
                     ),
@@ -124,50 +154,66 @@ class _ResultPanel extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: switch (state) {
           CalcResult(:final result) => StreamBuilder<int>(
-              stream: AppScope.of(context).settings.watchSigFigs(),
-              initialData: 6,
-              builder: (context, sig) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$unknown =', style: theme.textTheme.titleMedium),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: SelectableText(
-                          formatWithUncertainty(result.value, result.uncertainty,
-                              exactSigFigs: sig.data ?? 6),
-                          key: const Key('result-text'),
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                      ),
-                      _UnitPicker(controller: controller, symbol: unknown),
-                    ],
-                  ),
-                  if (result.method.name == 'numeric')
-                    Text('Solved numerically', style: theme.textTheme.bodySmall),
-                  if (result.note != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(result.note!, style: theme.textTheme.bodyMedium),
-                    ),
-                ],
-              ),
-            ),
-          CalcIncomplete(:final missing) => Text(
-              missing.isEmpty ? 'Ready' : 'Enter ${missing.join(', ')} to calculate $unknown',
-              style: theme.textTheme.titleMedium,
-            ),
-          CalcError(:final message) => Row(
+            stream: AppScope.of(context).settings.watchSigFigs(),
+            initialData: 6,
+            builder: (context, sig) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.error_outline, color: theme.colorScheme.error),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(message,
-                      style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error)),
+                Text('$unknown =', style: theme.textTheme.titleMedium),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: SelectableText(
+                        formatWithUncertainty(
+                          result.value,
+                          result.uncertainty,
+                          exactSigFigs: sig.data ?? 6,
+                        ),
+                        key: const Key('result-text'),
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                    ),
+                    _UnitPicker(
+                      controller: controller,
+                      symbol: unknown,
+                      output: true,
+                    ),
+                  ],
                 ),
+                if (result.method.name == 'numeric')
+                  Text('Solved numerically', style: theme.textTheme.bodySmall),
+                if (result.note != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      result.note!,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
               ],
             ),
+          ),
+          CalcIncomplete(:final missing) => Text(
+            missing.isEmpty
+                ? 'Ready'
+                : 'Enter ${missing.join(', ')} to calculate $unknown',
+            style: theme.textTheme.titleMedium,
+          ),
+          CalcError(:final message) => Row(
+            children: [
+              Icon(Icons.error_outline, color: theme.colorScheme.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
         },
       ),
     );
@@ -175,24 +221,45 @@ class _ResultPanel extends StatelessWidget {
 }
 
 class _UnitPicker extends StatelessWidget {
-  const _UnitPicker({required this.controller, required this.symbol});
+  const _UnitPicker({
+    required this.controller,
+    required this.symbol,
+    this.output = false,
+  });
   final CalculatorController controller;
   final String symbol;
 
+  /// True for the result panel's picker, which sets the unit the result is
+  /// shown in rather than the unit the variable is typed in.
+  final bool output;
+
   @override
   Widget build(BuildContext context) => DropdownButton<String>(
-        key: Key('unit-$symbol'),
-        value: controller.input(symbol).unit,
-        items: [
-          for (final u in controller.unitChoices(symbol))
-            DropdownMenuItem(value: u, child: Text(u == '1' ? '—' : u)),
-        ],
-        onChanged: (u) => u == null ? null : controller.setUnit(symbol, u),
-      );
+    key: Key('unit-$symbol'),
+    // Spec §8: calculator controls are at least 56 dp for gloved hands.
+    itemHeight: 56,
+    value: output
+        ? controller.outputUnit(symbol)
+        : controller.input(symbol).unit,
+    items: [
+      for (final u in controller.unitChoices(symbol))
+        DropdownMenuItem(value: u, child: Text(u == '1' ? '—' : u)),
+    ],
+    onChanged: (u) {
+      if (u == null) return;
+      output
+          ? controller.setOutputUnit(symbol, u)
+          : controller.setUnit(symbol, u);
+    },
+  );
 }
 
 class _VariableRow extends StatefulWidget {
-  const _VariableRow({super.key, required this.controller, required this.variable});
+  const _VariableRow({
+    super.key,
+    required this.controller,
+    required this.variable,
+  });
   final CalculatorController controller;
   final VariableDoc variable;
 
@@ -227,8 +294,13 @@ class _VariableRowState extends State<_VariableRow> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final isUnknown = controller.unknown == _symbol;
-    final label = widget.variable.name.isEmpty ? _symbol : '$_symbol  ·  ${widget.variable.name}';
-    const keyboard = TextInputType.numberWithOptions(decimal: true, signed: true);
+    final label = widget.variable.name.isEmpty
+        ? _symbol
+        : '$_symbol  ·  ${widget.variable.name}';
+    const keyboard = TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -240,13 +312,22 @@ class _VariableRowState extends State<_VariableRow> {
                 key: Key('chip-$_symbol'),
                 label: Text(_symbol),
                 selected: isUnknown,
-                tooltip: isUnknown ? 'Solving for $_symbol' : 'Solve for $_symbol',
+                tooltip: isUnknown
+                    ? 'Solving for $_symbol'
+                    : 'Solve for $_symbol',
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 17,
+                ),
                 onSelected: (_) => controller.setUnknown(_symbol),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: isUnknown
-                    ? Text('Solving for this', style: Theme.of(context).textTheme.bodyLarge)
+                    ? Text(
+                        'Solving for this',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      )
                     : TextField(
                         key: Key('value-$_symbol'),
                         controller: _value,
@@ -260,9 +341,14 @@ class _VariableRowState extends State<_VariableRow> {
                 _UnitPicker(controller: controller, symbol: _symbol),
                 IconButton(
                   key: Key('toggle-uncertainty-$_symbol'),
+                  constraints: const BoxConstraints(
+                    minWidth: 56,
+                    minHeight: 56,
+                  ),
                   tooltip: 'Uncertainty',
                   icon: const Text('±', style: TextStyle(fontSize: 20)),
-                  onPressed: () => setState(() => _showUncertainty = !_showUncertainty),
+                  onPressed: () =>
+                      setState(() => _showUncertainty = !_showUncertainty),
                 ),
               ],
             ],
@@ -273,7 +359,9 @@ class _VariableRowState extends State<_VariableRow> {
               child: TextField(
                 key: Key('uncertainty-$_symbol'),
                 controller: _uncertainty,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Standard uncertainty (±)',
                   helperText: 'Same unit as the value',

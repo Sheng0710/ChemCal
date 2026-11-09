@@ -38,10 +38,16 @@ const Set<String> _angles = {'deg', 'rad', '°'};
 List<String> unitChoicesFor(String declared, UnitRegistry registry) {
   final base = registry.parse(declared);
   if (base.dimension.isDimensionless) {
-    return _angles.contains(declared) ? [declared, ...{'deg', 'rad'}.difference({declared})] : [declared];
+    return _angles.contains(declared)
+        ? [
+            declared,
+            ...{'deg', 'rad'}.difference({declared}),
+          ]
+        : [declared];
   }
   bool fits(Unit u) =>
-      u.dimension == base.dimension && (base.isDelta ? !u.isAffine : !u.isDelta);
+      u.dimension == base.dimension &&
+      (base.isDelta ? !u.isAffine : !u.isDelta);
 
   final out = <String>[declared];
   void add(String symbol) {

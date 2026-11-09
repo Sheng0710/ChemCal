@@ -9,10 +9,10 @@ import 'data/settings_repository.dart';
 /// Everything a screen needs from outside itself.
 class AppServices {
   AppServices({required this.database, UnitRegistry? registry})
-      : registry = registry ?? UnitRegistry.standard(),
-        formulas = FormulaRepository(database),
-        history = HistoryRepository(database),
-        settings = SettingsRepository(database);
+    : registry = registry ?? UnitRegistry.standard(),
+      formulas = FormulaRepository(database),
+      history = HistoryRepository(database),
+      settings = SettingsRepository(database);
 
   final AppDatabase database;
   final UnitRegistry registry;

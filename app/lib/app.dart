@@ -12,18 +12,18 @@ class ChemCalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppScope(
-        services: services,
-        child: StreamBuilder<ThemeChoice>(
-          stream: services.settings.watchTheme(),
-          initialData: ThemeChoice.dark,
-          builder: (context, snapshot) => MaterialApp(
-            title: 'ChemCal',
-            debugShowCheckedModeBanner: false,
-            theme: buildTheme(Brightness.light),
-            darkTheme: buildTheme(Brightness.dark),
-            themeMode: themeModeFor(snapshot.data ?? ThemeChoice.dark),
-            home: const FormulaListScreen(),
-          ),
-        ),
-      );
+    services: services,
+    child: StreamBuilder<ThemeChoice>(
+      stream: services.settings.watchTheme(),
+      initialData: ThemeChoice.dark,
+      builder: (context, snapshot) => MaterialApp(
+        title: 'ChemCal',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: themeModeFor(snapshot.data ?? ThemeChoice.dark),
+        home: const FormulaListScreen(),
+      ),
+    ),
+  );
 }

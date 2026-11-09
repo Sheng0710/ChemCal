@@ -32,7 +32,9 @@ void main() {
   });
 
   test('an unreadable stored value falls back to the default', () async {
-    await db.into(db.settings).insertOnConflictUpdate(
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
           SettingsCompanion.insert(key: 'theme', value: 'purple'),
         );
     expect(await settings.watchTheme().first, ThemeChoice.dark);

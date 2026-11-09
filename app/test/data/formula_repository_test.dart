@@ -4,7 +4,8 @@ import 'package:chemcal/data/formula_repository.dart';
 import 'package:chemcal_engine/chemcal_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-FormulaDoc doc(String id, String name, {String expression = 'y = a * b'}) => FormulaDoc(
+FormulaDoc doc(String id, String name, {String expression = 'y = a * b'}) =>
+    FormulaDoc(
       id: id,
       name: name,
       expression: expression,
@@ -51,14 +52,19 @@ void main() {
     expect(entry.updatedAt, DateTime.utc(2026, 11, 9, 13));
   });
 
-  test('the list puts favourites first, then sorts by name ignoring case', () async {
-    await repo.save(doc('1', 'beta'));
-    await repo.save(doc('2', 'Alpha'));
-    await repo.save(doc('3', 'gamma'));
-    await repo.setFavourite('3', true);
-    final names = (await repo.watchAll().first).map((e) => e.doc.name).toList();
-    expect(names, ['gamma', 'Alpha', 'beta']);
-  });
+  test(
+    'the list puts favourites first, then sorts by name ignoring case',
+    () async {
+      await repo.save(doc('1', 'beta'));
+      await repo.save(doc('2', 'Alpha'));
+      await repo.save(doc('3', 'gamma'));
+      await repo.setFavourite('3', true);
+      final names = (await repo.watchAll().first)
+          .map((e) => e.doc.name)
+          .toList();
+      expect(names, ['gamma', 'Alpha', 'beta']);
+    },
+  );
 
   test('search matches name, category and expression, ignoring case', () async {
     await repo.save(doc('1', 'Reynolds number').copyWith(category: 'Fluids'));

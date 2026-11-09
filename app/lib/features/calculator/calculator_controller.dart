@@ -26,10 +26,22 @@ final class CalcResult extends CalcState {
 }
 
 class VariableInput {
-  VariableInput({required this.unit, this.valueText = '', this.uncertaintyText = ''});
+  VariableInput({
+    required this.unit,
+    required this.outputUnit,
+    this.valueText = '',
+    this.uncertaintyText = '',
+  });
   String valueText;
   String uncertaintyText;
+
+  /// The unit [valueText] is typed in.
   String unit;
+
+  /// The unit the result is shown in when this variable is the unknown.
+  /// Kept apart from [unit] so that viewing a result in another unit never
+  /// changes how the same variable's typed value is read later.
+  String outputUnit;
 }
 
 /// All calculator-screen logic, free of widgets so it can be tested
@@ -37,11 +49,12 @@ class VariableInput {
 /// even a numeric solve keeps up with typing.
 class CalculatorController extends ChangeNotifier {
   CalculatorController(this.doc, {UnitRegistry? registry})
-      : registry = registry ?? UnitRegistry.standard() {
+    : registry = registry ?? UnitRegistry.standard() {
     formula = doc.toEngine(registry: this.registry);
     for (final v in doc.variables) {
       _inputs[v.symbol] = VariableInput(
         unit: v.unit,
+        outputUnit: v.unit,
         valueText: v.defaultValue == null
             ? ''
             : formatValue(v.defaultValue!, sigFigs: 15, plain: true),
@@ -70,9 +83,36 @@ class CalculatorController extends ChangeNotifier {
   VariableInput input(String symbol) => _inputs[symbol]!;
 
   List<String> unitChoices(String symbol) => _choices.putIfAbsent(
-        symbol,
-        () => unitChoicesFor(formula.variable(symbol).unit, registry),
+    symbol,
+    () => unitChoicesFor(formula.variable(symbol).unit, registry),
+  );
+
+  String outputUnit(String symbol) => _inputs[symbol]!.outputUnit;
+
+  /// Copies what the user typed from [previous], a controller for an
+  /// earlier version of this formula, so editing a formula does not throw
+  /// away the numbers on screen. Only variables whose declared unit is
+  /// unchanged are copied; a changed unit may not accept the old text.
+  void carryOverFrom(CalculatorController previous) {
+    for (final v in doc.variables) {
+      final old = previous._inputs[v.symbol];
+      if (old == null) continue;
+      if (previous.formula.variable(v.symbol).unit != v.unit) continue;
+      _inputs[v.symbol] = VariableInput(
+        unit: old.unit,
+        outputUnit: old.outputUnit,
+        valueText: old.valueText,
+        uncertaintyText: old.uncertaintyText,
       );
+    }
+    if (_inputs.containsKey(previous._unknown)) _unknown = previous._unknown;
+    _changed();
+  }
+
+  void setOutputUnit(String symbol, String unit) {
+    _inputs[symbol]!.outputUnit = unit;
+    _changed();
+  }
 
   void setUnknown(String symbol) {
     _unknown = symbol;
@@ -94,6 +134,19 @@ class CalculatorController extends ChangeNotifier {
     _changed();
   }
 
+  /// A number typed in the unknown's own row is read in that row's input
+  /// unit; the solver wants a starting guess in the output unit.
+  double? _guessInOutputUnit(VariableInput target) {
+    final typed = parseUserNumber(target.valueText);
+    if (typed == null) return null;
+    try {
+      final si = registry.parse(target.unit).toSi(typed);
+      return registry.parse(target.outputUnit).fromSi(si);
+    } on ChemCalError {
+      return null;
+    }
+  }
+
   void _changed() {
     _recompute();
     notifyListeners();
@@ -105,6 +158,15 @@ class CalculatorController extends ChangeNotifier {
     for (final v in doc.variables) {
       if (v.symbol == _unknown) continue;
       final input = _inputs[v.symbol]!;
+      for (final text in [input.valueText, input.uncertaintyText]) {
+        if (isAmbiguousNumber(text)) {
+          _state = CalcError(
+            '${v.symbol}: "${text.trim()}" is ambiguous; write it without the '
+            'comma for thousands, or with a point for decimals',
+          );
+          return;
+        }
+      }
       final value = parseUserNumber(input.valueText);
       var uncertainty = 0.0;
       if (input.uncertaintyText.trim().isNotEmpty) {
@@ -114,7 +176,9 @@ class CalculatorController extends ChangeNotifier {
           continue;
         }
         if (parsed < 0) {
-          _state = CalcError('the uncertainty of ${v.symbol} cannot be negative');
+          _state = CalcError(
+            'the uncertainty of ${v.symbol} cannot be negative',
+          );
           return;
         }
         uncertainty = parsed;
@@ -123,21 +187,28 @@ class CalculatorController extends ChangeNotifier {
         missing.add(v.symbol);
         continue;
       }
-      values[v.symbol] = InputValue(value, uncertainty: uncertainty, unit: input.unit);
+      values[v.symbol] = InputValue(
+        value,
+        uncertainty: uncertainty,
+        unit: input.unit,
+      );
     }
     if (missing.isNotEmpty) {
       _state = CalcIncomplete(missing);
       return;
     }
+    final target = _inputs[_unknown]!;
     try {
-      _state = CalcResult(solveFormula(
-        formula,
-        _unknown,
-        values,
-        registry: registry,
-        outputUnit: _inputs[_unknown]!.unit,
-        guess: parseUserNumber(_inputs[_unknown]!.valueText),
-      ));
+      _state = CalcResult(
+        solveFormula(
+          formula,
+          _unknown,
+          values,
+          registry: registry,
+          outputUnit: target.outputUnit,
+          guess: _guessInOutputUnit(target),
+        ),
+      );
       _lastInputs = Map.unmodifiable(values);
     } on ChemCalError catch (e) {
       _state = CalcError(e.message);

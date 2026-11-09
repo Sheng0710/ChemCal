@@ -11,7 +11,10 @@ void main() {
   });
 
   test('pressure offers the units engineers use', () {
-    expect(choices('Pa'), containsAll(['Pa', 'kPa', 'MPa', 'bar', 'atm', 'psi']));
+    expect(
+      choices('Pa'),
+      containsAll(['Pa', 'kPa', 'MPa', 'bar', 'atm', 'psi']),
+    );
   });
 
   test('every choice has the declared dimension', () {

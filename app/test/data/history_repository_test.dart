@@ -32,7 +32,12 @@ void main() {
     const inputs = <String, InputValue>{};
     final withX = {...inputs, 'x': InputValue(x, uncertainty: 0.1, unit: 'cm')};
     final result = solveFormula(doc.toEngine(), 'y', withX);
-    return history.record(formula: doc, unknown: 'y', inputs: withX, result: result);
+    return history.record(
+      formula: doc,
+      unknown: 'y',
+      inputs: withX,
+      result: result,
+    );
   }
 
   test('a record keeps inputs, units, result and method', () async {
@@ -53,7 +58,9 @@ void main() {
   test('editing the formula afterwards does not change the record', () async {
     await formulas.save(doubling);
     final id = await run(doubling, 3);
-    await formulas.save(doubling.copyWith(name: 'Tripling', expression: 'y = 3 * x'));
+    await formulas.save(
+      doubling.copyWith(name: 'Tripling', expression: 'y = 3 * x'),
+    );
     final r = (await history.byId(id))!;
     expect(r.snapshot.expression, 'y = 2 * x');
     expect(r.formulaName, 'Doubling');

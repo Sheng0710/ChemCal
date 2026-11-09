@@ -83,7 +83,10 @@ void main() {
       id: 'keep-me',
       name: 'Doubling',
       expression: 'y = 2 * x',
-      variables: [VariableDoc(symbol: 'y', unit: 'm'), VariableDoc(symbol: 'x', unit: 'm')],
+      variables: [
+        VariableDoc(symbol: 'y', unit: 'm'),
+        VariableDoc(symbol: 'x', unit: 'm'),
+      ],
     );
     final e = EditorController(initial: original);
     expect(e.isEditing, isTrue);
@@ -103,7 +106,8 @@ void main() {
         VariableDoc(symbol: 'R', unit: '1'),
       ],
     );
-    final e = EditorController(initial: original)..setExpression('V = I * R + 0');
+    final e = EditorController(initial: original)
+      ..setExpression('V = I * R + 0');
     expect(e.variables.map((v) => v.symbol), ['V', 'I', 'R']);
   });
 }
