@@ -20,6 +20,10 @@ Future<void> importFromFile(
     screen = ImportScreen(shared: decodeShared(text));
   } on ShareFormatException catch (e) {
     screen = ImportScreen.error(e.message);
+  } on Object {
+    // A provider that fails mid-read, a revoked permission: still tell the
+    // user something rather than doing nothing.
+    screen = const ImportScreen.error('The file could not be read.');
   }
   await navigator.push(MaterialPageRoute<void>(builder: (_) => screen!));
 }

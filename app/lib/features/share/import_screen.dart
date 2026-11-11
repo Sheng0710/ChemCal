@@ -159,7 +159,8 @@ class _ImportScreenState extends State<ImportScreen> {
                     v.symbol,
                     if (v.name.isNotEmpty) '— ${v.name}',
                     '[${v.unit == '1' ? 'dimensionless' : v.unit}]',
-                    if (v.defaultValue != null) 'default ${formatValue(v.defaultValue!)}',
+                    if (v.defaultValue != null)
+                      'default ${formatValue(v.defaultValue!)}',
                   ].join('  '),
                 ),
               ),

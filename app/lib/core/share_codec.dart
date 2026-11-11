@@ -68,6 +68,21 @@ String encodeShareLink(FormulaDoc doc, {DateTime? now}) {
 /// a link (WhatsApp shares the whole message). Throws
 /// [ShareFormatException] with a message fit for the user.
 SharedFormula decodeShared(String text) {
+  try {
+    return _decode(text);
+  } on ShareFormatException {
+    rethrow;
+  } on Object {
+    // Anything else (a stack overflow from absurd nesting, a value JSON
+    // cannot re-encode, a type that slipped past a check) is still a file
+    // the user cannot use. Say so instead of failing silently.
+    throw const ShareFormatException(
+      'This formula is damaged and cannot be read. Ask the sender to share it again.',
+    );
+  }
+}
+
+SharedFormula _decode(String text) {
   if (text.length > maxShareBytes) {
     throw const ShareFormatException(
       'This file is too large to be a ChemCal formula.',
@@ -154,20 +169,28 @@ SharedFormula _decodeFile(String text) {
       'This formula has a problem and cannot be added: ${e.message}.',
     );
   }
+  final exportedAt = json['exportedAt'];
+  final version = json['appVersion'];
+  if (exportedAt is! String || version is! String) {
+    throw const ShareFormatException(
+      'This formula is damaged and cannot be read. Ask the sender to share it again.',
+    );
+  }
   return SharedFormula(
     doc: doc,
-    exportedAt:
-        DateTime.tryParse(json['exportedAt'] as String? ?? '')?.toUtc() ??
-        DateTime.utc(1970),
-    appVersion: json['appVersion'] as String? ?? 'unknown',
+    exportedAt: DateTime.tryParse(exportedAt)?.toUtc() ?? DateTime.utc(1970),
+    appVersion: version,
   );
 }
 
+/// Chat apps make web addresses tappable but not chemcal:// ones, so the
+/// message leads with the attachment and says how to forward the text.
 String shareMessage(FormulaDoc doc, String link) => [
   'ChemCal formula: ${doc.name}',
   doc.expression,
   '',
-  'Open the attached .chemcal file, or tap this link, with the ChemCal app:',
+  'To add it: open the attached .chemcal file with the ChemCal app.',
+  'If only this text arrived, long-press it, choose Share, then ChemCal.',
   link,
   '',
   "No ChemCal app? Install it first; your phone can't open this without it.",

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -42,6 +43,23 @@ class SystemSharer implements Sharer {
         'This file is too large to be a ChemCal formula.',
       );
     }
-    return utf8.decode(await picked.readAsBytes(), allowMalformed: true);
+    // The length is not always known (some providers report none), so read
+    // as a stream and stop at the limit rather than loading, say, a video.
+    return readCappedText(picked.readAsByteStream());
   }
+}
+
+/// Reads [bytes] as UTF-8 text, stopping with a [ShareFormatException] as
+/// soon as more than [maxShareBytes] have arrived.
+Future<String> readCappedText(Stream<List<int>> bytes) async {
+  final buffer = BytesBuilder(copy: false);
+  await for (final chunk in bytes) {
+    buffer.add(chunk);
+    if (buffer.length > maxShareBytes) {
+      throw const ShareFormatException(
+        'This file is too large to be a ChemCal formula.',
+      );
+    }
+  }
+  return utf8.decode(buffer.takeBytes(), allowMalformed: true);
 }

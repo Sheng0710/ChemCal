@@ -19,11 +19,31 @@ String _string(Map<String, Object?> json, String key) {
   throw FormatException('the field "$key" is missing or is not text');
 }
 
+/// An optional text field: absent or null gives [fallback]; any other type
+/// is a format error, never a type cast that escapes as a crash.
+String? _optionalString(
+  Map<String, Object?> json,
+  String key, [
+  String? fallback,
+]) {
+  final value = json[key];
+  if (value == null) return fallback;
+  if (value is String) return value;
+  throw FormatException('the field "$key" must be text');
+}
+
+int? _optionalInt(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value == null) return null;
+  if (value is int) return value;
+  throw FormatException('the field "$key" must be a whole number');
+}
+
 double? _optionalDouble(Map<String, Object?> json, String key) {
   final value = json[key];
   if (value == null) return null;
-  if (value is num) return value.toDouble();
-  throw FormatException('the field "$key" must be a number');
+  if (value is num && value.isFinite) return value.toDouble();
+  throw FormatException('the field "$key" must be a finite number');
 }
 
 @immutable
@@ -38,7 +58,7 @@ class VariableDoc {
 
   factory VariableDoc.fromJson(Map<String, Object?> json) => VariableDoc(
     symbol: _string(json, 'symbol'),
-    name: (json['name'] as String?) ?? '',
+    name: _optionalString(json, 'name', '')!,
     unit: _string(json, 'unit'),
     defaultValue: _optionalDouble(json, 'default'),
     defaultUncertainty: _optionalDouble(json, 'uncertainty') ?? 0,
@@ -131,8 +151,8 @@ class FormulaDoc {
     return FormulaDoc(
       id: _string(json, 'id'),
       name: _string(json, 'name'),
-      category: (json['category'] as String?) ?? '',
-      description: (json['description'] as String?) ?? '',
+      category: _optionalString(json, 'category', '')!,
+      description: _optionalString(json, 'description', '')!,
       expression: _string(json, 'expression'),
       variables: [
         for (final v in rawVariables)
@@ -141,8 +161,8 @@ class FormulaDoc {
           else
             throw const FormatException('each variable must be an object'),
       ],
-      catalogueId: json['catalogueId'] as String?,
-      catalogueVersion: json['catalogueVersion'] as int?,
+      catalogueId: _optionalString(json, 'catalogueId'),
+      catalogueVersion: _optionalInt(json, 'catalogueVersion'),
     );
   }
 
