@@ -61,3 +61,6 @@ li { margin: .35rem 0; }
 small { color: var(--muted); }
 .hash { font-size: .75rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
+button.btn { font: inherit; font-weight: 650; font-size: 1.05rem; }
+.prompt { border: 2px solid var(--accent); box-shadow: 0 6px 24px rgb(0 0 0 / .12); }
+.prompt strong { font-size: 1.15rem; }

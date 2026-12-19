@@ -13,12 +13,22 @@
   A shared formula link: https://unknown051007.github.io/chemcal/i/#<data>
   With ChemCal installed, Android opens the link straight in the app and this
   page never loads. It loads when the app is missing, or when the link was
-  opened from inside a browser. The data after '#' never leaves the phone.
+  opened from inside a browser. On Android it then tries the app at once;
+  if ChemCal is missing, Chrome returns here with ?missing=1 and the page
+  offers the download. The data after '#' never leaves the phone.
 -->
 <main>
   <div class="brand"><span class="logo">Cc</span> ChemCal</div>
 
   <section id="ok" hidden>
+    <div class="card prompt" id="missing" hidden role="alertdialog" aria-labelledby="missing-title">
+      <strong id="missing-title">ChemCal isn't installed on this phone</strong>
+      <p>You need the ChemCal app to add this formula. Download it now? It's free and about 20 MB.</p>
+      <a class="btn primary" id="get" href="https://github.com/UNKNOWN051007/UNKNOWN051007.github.io/releases/latest/download/ChemCal-arm64-v8a.apk">Download ChemCal</a>
+      <button class="btn" id="later" type="button">Not now</button>
+      <small>After installing, come back to this page and tap <b>Open in ChemCal</b>. Older phone, or the install fails? <a href="../">Pick another version</a>.</small>
+    </div>
+
     <h1>Someone shared a formula with you</h1>
     <div class="card" id="preview" hidden>
       <div class="formula-name" id="name"></div>
@@ -52,13 +62,28 @@
   if (!valid) return;
 
   var isAndroid = /Android/i.test(navigator.userAgent);
-  var download = new URL('../', location.href).href;
-  // On Android, an intent: address opens ChemCal if installed and goes to
-  // the download page if not. Elsewhere, try the app's own scheme.
-  document.getElementById('open').href = isAndroid
+  var missing = /[?&]missing=1/.test(location.search);
+  // Chrome comes back here with ?missing=1 when ChemCal is not installed,
+  // keeping the formula after '#' so it can still be opened after installing.
+  var fallback = location.origin + location.pathname + '?missing=1#' + data;
+  // On Android, an intent: address opens ChemCal if installed and returns to
+  // the fallback if not. Elsewhere, try the app's own scheme.
+  var openUrl = isAndroid
     ? 'intent://i/' + data + '#Intent;scheme=chemcal;package=com.chemcal.chemcal;' +
-      'S.browser_fallback_url=' + encodeURIComponent(download) + ';end'
+      'S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end'
     : 'chemcal://i/' + data;
+  document.getElementById('open').href = openUrl;
+
+  var prompt = document.getElementById('missing');
+  document.getElementById('later').onclick = function () { prompt.hidden = true; };
+  if (missing) {
+    prompt.hidden = false;
+  } else if (isAndroid) {
+    // Try the app straight away, so a link that opened in the browser (an
+    // unverified link, or one tapped inside a browser) still lands in
+    // ChemCal without another tap. Only once: the fallback has ?missing=1.
+    location.replace(openUrl);
+  }
 
   // Show which formula this is. Decoded on the phone only; if the browser
   // can't, the page still works without the preview.
