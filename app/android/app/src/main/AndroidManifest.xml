@@ -30,6 +30,17 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="chemcal" android:host="i"/>
             </intent-filter>
+            <!-- Shared formula links (https://unknown051007.github.io/chemcal/i/#...).
+                 autoVerify lets Android open them straight in ChemCal once it
+                 has checked /.well-known/assetlinks.json on that host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"
+                      android:host="unknown051007.github.io"
+                      android:pathPrefix="/chemcal/i"/>
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

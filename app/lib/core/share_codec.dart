@@ -17,7 +17,20 @@ const int maxShareBytes = 256 * 1024;
 /// Largest link payload accepted before decompression, bounding a gzip bomb.
 const int _maxLinkData = 16 * 1024;
 
-final RegExp _link = RegExp(r'chemcal://i/([A-Za-z0-9_-]+)');
+/// The ChemCal web page. It hosts the download and, under /i/, the page a
+/// shared link opens when the app is not installed. Android opens links here
+/// straight in the app once it has verified /.well-known/assetlinks.json.
+const String shareSite = 'https://unknown051007.github.io/chemcal';
+
+/// The formula rides after the '#', so it never reaches the web server and
+/// one static page can serve every link.
+const String _webLinkPrefix = '$shareSite/i/#';
+
+/// Matches a web link or an older chemcal:// link, anywhere in a message.
+final RegExp _link = RegExp(
+  r'(?:chemcal://i/|https://unknown051007\.github\.io/chemcal/i/#)([A-Za-z0-9_-]+)',
+  caseSensitive: false,
+);
 
 class ShareFormatException implements Exception {
   const ShareFormatException(this.message);
@@ -61,7 +74,7 @@ String encodeShareLink(FormulaDoc doc, {DateTime? now}) {
   final bytes = gzip.encode(
     utf8.encode(jsonEncode(_envelope(doc, now ?? DateTime.now()))),
   );
-  return 'chemcal://i/${base64Url.encode(bytes).replaceAll('=', '')}';
+  return '$_webLinkPrefix${base64Url.encode(bytes).replaceAll('=', '')}';
 }
 
 /// Decodes a shared formula from file JSON, a link, or any text containing
@@ -183,17 +196,18 @@ SharedFormula _decodeFile(String text) {
   );
 }
 
-/// Chat apps make web addresses tappable but not chemcal:// ones, so the
-/// message leads with the attachment and says how to forward the text.
+/// The link is a normal web address, so chat apps make it tappable. It
+/// opens ChemCal if installed, or a page offering the download. The attached
+/// file stays as a fallback for apps that strip links.
 String shareMessage(FormulaDoc doc, String link) => [
   'ChemCal formula: ${doc.name}',
   doc.expression,
   '',
-  'To add it: open the attached .chemcal file with the ChemCal app.',
-  'If only this text arrived, long-press it, choose Share, then ChemCal.',
+  'Tap the link to add it to ChemCal:',
   link,
   '',
-  "No ChemCal app? Install it first; your phone can't open this without it.",
+  'No ChemCal yet? The link offers the download.',
+  'Or open the attached .chemcal file with ChemCal.',
 ].join('\n');
 
 String safeFileName(String name) {

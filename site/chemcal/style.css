@@ -1,0 +1,63 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #15181d;
+  --muted: #5b6472;
+  --line: #e2e5ea;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --code: #eef1f4;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1215;
+    --card: #181c21;
+    --ink: #e8ebef;
+    --muted: #9aa3ae;
+    --line: #2a3038;
+    --accent: #2dd4bf;
+    --accent-ink: #06201d;
+    --code: #222831;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; }
+.logo {
+  width: 2.2rem; height: 2.2rem; border-radius: .6rem;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-weight: 800;
+}
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 1.5rem 0 .5rem; }
+p { margin: .5rem 0; }
+.muted { color: var(--muted); }
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 1rem; padding: 1.1rem; margin: 1.25rem 0;
+}
+.btn {
+  display: block; width: 100%; text-align: center; text-decoration: none;
+  padding: .9rem 1rem; border-radius: .75rem; font-weight: 650; font-size: 1.05rem;
+  border: 1px solid var(--line); color: var(--ink); background: var(--card);
+  margin: .6rem 0; cursor: pointer;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.formula-name { font-weight: 650; }
+code, .expr {
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  background: var(--code); border-radius: .4rem; padding: .1rem .35rem;
+  overflow-wrap: anywhere;
+}
+.expr { display: block; padding: .6rem .75rem; margin-top: .5rem; }
+ol { padding-left: 1.3rem; margin: .5rem 0; }
+li { margin: .35rem 0; }
+small { color: var(--muted); }
+.hash { font-size: .75rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemCal Formula</title>
+<meta name="description" content="Someone shared a ChemCal formula with you.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<!--
+  A shared formula link: https://unknown051007.github.io/chemcal/i/#<data>
+  With ChemCal installed, Android opens the link straight in the app and this
+  page never loads. It loads when the app is missing, or when the link was
+  opened from inside a browser. The data after '#' never leaves the phone.
+-->
+<main>
+  <div class="brand"><span class="logo">Cc</span> ChemCal</div>
+
+  <section id="ok" hidden>
+    <h1>Someone shared a formula with you</h1>
+    <div class="card" id="preview" hidden>
+      <div class="formula-name" id="name"></div>
+      <span class="expr" id="expr"></span>
+    </div>
+
+    <div class="card">
+      <strong>Have ChemCal?</strong>
+      <a class="btn primary" id="open" href="#">Open in ChemCal</a>
+      <small>ChemCal shows the formula first; nothing is added until you tap Add.</small>
+    </div>
+
+    <div class="card">
+      <strong>Don't have it yet?</strong>
+      <a class="btn" href="../">Get ChemCal for Android</a>
+      <small>After installing, come back to this page and tap <b>Open in ChemCal</b>.</small>
+    </div>
+  </section>
+
+  <section id="bad" hidden>
+    <h1>This link is incomplete</h1>
+    <p class="muted">The formula part of the link is missing or was cut off, often by a chat app shortening a long message. Ask the sender to share it again, or to send the .chemcal file.</p>
+    <a class="btn" href="../">About ChemCal</a>
+  </section>
+</main>
+<script>
+(function () {
+  var data = location.hash.slice(1);
+  var valid = /^[A-Za-z0-9_-]{20,16384}$/.test(data);
+  document.getElementById(valid ? 'ok' : 'bad').hidden = false;
+  if (!valid) return;
+
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var download = new URL('../', location.href).href;
+  // On Android, an intent: address opens ChemCal if installed and goes to
+  // the download page if not. Elsewhere, try the app's own scheme.
+  document.getElementById('open').href = isAndroid
+    ? 'intent://i/' + data + '#Intent;scheme=chemcal;package=com.chemcal.chemcal;' +
+      'S.browser_fallback_url=' + encodeURIComponent(download) + ';end'
+    : 'chemcal://i/' + data;
+
+  // Show which formula this is. Decoded on the phone only; if the browser
+  // can't, the page still works without the preview.
+  if (typeof DecompressionStream === 'undefined') return;
+  try {
+    var b64 = data.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    new Response(stream).text().then(function (text) {
+      var p = JSON.parse(text).payload || {};
+      if (typeof p.name !== 'string' || typeof p.expression !== 'string') return;
+      document.getElementById('name').textContent = p.name.slice(0, 200);
+      document.getElementById('expr').textContent = p.expression.slice(0, 500);
+      document.getElementById('preview').hidden = false;
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

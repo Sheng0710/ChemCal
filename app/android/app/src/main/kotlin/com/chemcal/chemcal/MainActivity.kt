@@ -53,7 +53,9 @@ class MainActivity : FlutterActivity() {
             when (intent.action) {
                 Intent.ACTION_VIEW -> {
                     val uri = intent.data ?: return null
-                    if (uri.scheme == "chemcal") mapOf("text" to uri.toString())
+                    // Links carry the formula in the address itself; files
+                    // arrive as content:// or file:// and are read here.
+                    if (uri.scheme == "chemcal" || uri.scheme == "https") mapOf("text" to uri.toString())
                     else mapOf("text" to readText(uri))
                 }
                 Intent.ACTION_SEND -> {

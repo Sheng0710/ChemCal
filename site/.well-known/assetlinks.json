@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chemcal.chemcal",
+      "sha256_cert_fingerprints": [
+        "5F:26:0D:D9:D2:7E:7E:09:8C:04:8B:6F:1F:E3:4D:61:4E:EE:EB:07:7C:2C:D6:E8:1B:5B:AF:BD:66:BB:CE:C9"
+      ]
+    }
+  }
+]

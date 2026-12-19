@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get ChemCal</title>
+<meta name="description" content="ChemCal: a chemistry and chemical-engineering calculator with units and uncertainty, for Android.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="brand"><span class="logo">Cc</span> ChemCal</div>
+  <h1>Chemistry formulas that check their units</h1>
+  <p class="muted">Solve for any variable, carry uncertainty (±) through the result, and share formulas with a tap. Android 7.0 or newer.</p>
+
+  <div class="card">
+    <a class="btn primary" href="https://github.com/UNKNOWN051007/UNKNOWN051007.github.io/releases/latest/download/ChemCal-arm64-v8a.apk">Download ChemCal for Android</a>
+    <small>Version {{VERSION}} · {{SIZE_ARM64}}. Fits almost every phone from the last eight years.</small>
+  </div>
+
+  <div class="card">
+    <strong>Install in a few taps</strong>
+    <ol>
+      <li>Tap <b>Download</b> above, then open the file when it finishes.</li>
+      <li>If Android asks, allow installs from your browser. It asks once.</li>
+      <li>If Play Protect warns about an unknown developer, choose <b>More details → Install anyway</b>. It shows this for every app installed outside the Play Store.</li>
+      <li>Tap <b>Install</b>.</li>
+    </ol>
+    <p class="muted">Someone sent you a formula link? After installing, go back to that link and tap <b>Open in ChemCal</b>.</p>
+  </div>
+
+  <details class="card">
+    <summary>Other phones and file fingerprints</summary>
+    <p>If the download above says the app isn't compatible, use the build for older 32-bit phones:</p>
+    <a class="btn" href="https://github.com/UNKNOWN051007/UNKNOWN051007.github.io/releases/latest/download/ChemCal-armeabi-v7a.apk">Older phones (32-bit) · {{SIZE_ARMV7}}</a>
+    <a class="btn" href="https://github.com/UNKNOWN051007/UNKNOWN051007.github.io/releases/latest/download/ChemCal-x86_64.apk">Emulators and Chromebooks (x86_64) · {{SIZE_X86}}</a>
+    <p>SHA-256, to check a file someone forwarded you:</p>
+    <p class="hash"><b>arm64-v8a</b> <code>{{SHA_ARM64}}</code></p>
+    <p class="hash"><b>armeabi-v7a</b> <code>{{SHA_ARMV7}}</code></p>
+    <p class="hash"><b>x86_64</b> <code>{{SHA_X86}}</code></p>
+  </details>
+</main>
+</body>
+</html>

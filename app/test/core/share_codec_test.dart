@@ -60,10 +60,28 @@ void main() {
 
   test('link round-trip keeps the formula and is chat-sized', () {
     final link = encodeShareLink(doc, now: when);
-    expect(link, startsWith('chemcal://i/'));
+    expect(link, startsWith('https://unknown051007.github.io/chemcal/i/#'));
     expect(link.length, lessThan(1200));
     expect(link, isNot(contains('=')));
     expect(decodeShared(link).doc, doc);
+  });
+
+  test('the formula rides in the fragment, never the path', () {
+    final uri = Uri.parse(encodeShareLink(doc, now: when));
+    expect(uri.path, '/chemcal/i/');
+    expect(uri.fragment, isNotEmpty);
+  });
+
+  test('older chemcal:// links still import', () {
+    final web = encodeShareLink(doc, now: when);
+    final data = web.substring(web.indexOf('#') + 1);
+    expect(decodeShared('chemcal://i/$data').doc, doc);
+  });
+
+  test('a web link followed by punctuation in a chat still imports', () {
+    final link = encodeShareLink(doc, now: when);
+    expect(decodeShared('see $link.').doc, doc);
+    expect(decodeShared('($link)').doc, doc);
   });
 
   test('a link is found inside a whole chat message', () {
@@ -130,11 +148,13 @@ void main() {
     );
   });
 
-  test('the message tells a recipient they need ChemCal', () {
-    final m = shareMessage(doc, 'chemcal://i/abc');
+  test('the message leads with the tappable link', () {
+    final link = encodeShareLink(doc, now: when);
+    final m = shareMessage(doc, link);
     expect(m, contains('Reynolds number'));
-    expect(m, contains('chemcal://i/abc'));
-    expect(m, contains('ChemCal app'));
+    expect(m, contains(link));
+    expect(m, contains('Tap the link'));
+    expect(m, isNot(contains('long-press')));
   });
 
   test('file names are safe', () {
