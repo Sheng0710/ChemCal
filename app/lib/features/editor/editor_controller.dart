@@ -167,7 +167,8 @@ class EditorController extends ChangeNotifier {
     final List<Token> tokens;
     try {
       tokens = tokenize(_expression);
-    } on ChemCalError {
+    } on Object {
+      // Half-typed or hostile text: leave the rows as they are.
       return;
     }
     final existing = {..._removed, for (final v in _variables) v.symbol: v};
@@ -213,6 +214,12 @@ class EditorController extends ChangeNotifier {
       _draft().toEngine(registry: _registry);
     } on ChemCalError catch (e) {
       _problem = e.message;
+      return;
+    } on Object catch (e) {
+      // Validation runs on every keystroke; an unexpected engine fault
+      // blocks saving with a message instead of breaking the editor.
+      debugPrint('Unexpected validation error: $e');
+      _problem = 'This formula cannot be checked; simplify it and try again';
       return;
     }
     _problem = _name.trim().isEmpty ? 'Give the formula a name' : null;

@@ -212,6 +212,13 @@ class CalculatorController extends ChangeNotifier {
       _lastInputs = Map.unmodifiable(values);
     } on ChemCalError catch (e) {
       _state = CalcError(e.message);
+    } on Object catch (e, s) {
+      // Recompute runs on every keystroke. An unexpected engine fault
+      // becomes a message on screen, never an exception out of a text field.
+      debugPrint('Unexpected calculation error: $e\n$s');
+      _state = const CalcError(
+        'this calculation could not be done; check the values and units',
+      );
     }
   }
 }

@@ -52,6 +52,10 @@ class FormulaRepository {
       doc = FormulaDoc.decode(row.payload);
     } on FormatException catch (e) {
       problem = e.message;
+    } on Object {
+      // Anything else (absurd nesting overflowing the decoder) is still
+      // just one unreadable row, never a reason to lose the whole list.
+      problem = 'the stored formula is damaged';
     }
     return FormulaEntry(
       id: row.id,

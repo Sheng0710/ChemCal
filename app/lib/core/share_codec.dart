@@ -8,7 +8,10 @@ import 'package:flutter/foundation.dart';
 import 'formula_doc.dart';
 
 const String chemcalMimeType = 'application/vnd.chemcal+json';
-const String appVersion = '1.0.0';
+
+/// Written into shared files. Must match `version:` in pubspec.yaml; a test
+/// fails if they drift apart, so bump both together.
+const String appVersion = '0.1.0';
 const int shareSchemaVersion = 1;
 
 /// Largest input accepted, file or text. A formula is a few hundred bytes.

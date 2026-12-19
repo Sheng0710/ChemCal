@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/catalogue_adapter.dart';
 import '../../core/numbers.dart';
+import '../../ui/safety.dart';
 
 class EntryScreen extends StatefulWidget {
   const EntryScreen({super.key, required this.entry});
@@ -26,9 +27,15 @@ class _EntryScreenState extends State<EntryScreen> {
   Future<void> _add() async {
     setState(() => _saving = true);
     final services = AppScope.of(context);
-    await services.formulas.save(formulaDocFromCatalogue(widget.entry));
+    final added = await runGuarded(
+      context,
+      () => services.formulas.save(formulaDocFromCatalogue(widget.entry)),
+      failure: 'Could not add "${widget.entry.name}"',
+    );
     if (!mounted) return;
+    // Always re-enable the button, so a failed add can be retried.
     setState(() => _saving = false);
+    if (!added) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Added "${widget.entry.name}" to your formulas')),
     );

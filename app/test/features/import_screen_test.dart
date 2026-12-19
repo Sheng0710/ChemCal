@@ -165,10 +165,12 @@ void main() {
 
   testWidgets('defaults are shown as people write them', (tester) async {
     final withDefault = SharedFormula(
-      doc: incoming.copyWith(variables: const [
-        VariableDoc(symbol: 'y', unit: 'm'),
-        VariableDoc(symbol: 'x', unit: 'm', defaultValue: 998),
-      ]),
+      doc: incoming.copyWith(
+        variables: const [
+          VariableDoc(symbol: 'y', unit: 'm'),
+          VariableDoc(symbol: 'x', unit: 'm', defaultValue: 998),
+        ],
+      ),
       exportedAt: DateTime.utc(2026, 11, 9),
       appVersion: '1.0.0',
     );

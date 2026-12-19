@@ -27,11 +27,27 @@ class _ChemCalAppState extends State<ChemCalApp> {
   void initState() {
     super.initState();
     final incoming = widget.services.incoming..start();
-    _subscription = incoming.stream.listen(_imports.handle);
+    _subscription = incoming.stream.listen(_handle);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final initial = await incoming.takeInitial();
-      if (initial != null && mounted) await _imports.handle(initial);
+      final IncomingPayload? initial;
+      try {
+        initial = await incoming.takeInitial();
+      } on Object catch (e) {
+        // A share that could not be handed over must not stop the app
+        // opening; the user can share it again.
+        debugPrint('Could not read the share that opened ChemCal: $e');
+        return;
+      }
+      if (initial != null && mounted) await _handle(initial);
     });
+  }
+
+  Future<void> _handle(IncomingPayload payload) async {
+    try {
+      await _imports.handle(payload);
+    } on Object catch (e) {
+      debugPrint('Could not open a shared formula: $e');
+    }
   }
 
   @override

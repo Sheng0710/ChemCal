@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/formula_doc.dart';
 import '../../core/numbers.dart';
+import '../../ui/safety.dart';
 import '../editor/formula_editor_screen.dart';
 import 'calculator_controller.dart';
 
@@ -18,6 +19,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   CalculatorController? _controller;
   late FormulaDoc _doc = widget.doc;
 
+  /// Why the formula could not be opened, when it could not (stored by an
+  /// older engine that accepted it, say). Shown instead of the calculator.
+  String? _openError;
+
   /// Bumped whenever a new controller is made, so every input row is
   /// rebuilt with fresh text fields bound to that controller. Keying on the
   /// document instead would keep stale rows when an edit is saved
@@ -27,10 +32,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller ??= CalculatorController(
-      _doc,
-      registry: AppScope.of(context).registry,
-    );
+    if (_controller != null || _openError != null) return;
+    try {
+      _controller = CalculatorController(
+        _doc,
+        registry: AppScope.of(context).registry,
+      );
+    } on Object catch (e) {
+      _openError = describeError(e);
+    }
   }
 
   @override
@@ -44,35 +54,87 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       MaterialPageRoute(builder: (_) => FormulaEditorScreen(initial: _doc)),
     );
     if (updated == null || !mounted) return;
-    final previous = _controller!;
-    final next = CalculatorController(
-      updated,
-      registry: AppScope.of(context).registry,
-    )..carryOverFrom(previous);
+    final previous = _controller;
+    final CalculatorController next;
+    try {
+      next = CalculatorController(
+        updated,
+        registry: AppScope.of(context).registry,
+      );
+      if (previous != null) next.carryOverFrom(previous);
+    } on Object catch (e) {
+      setState(() {
+        _doc = updated;
+        _openError = describeError(e);
+      });
+      return;
+    }
     setState(() {
+      _openError = null;
       _doc = updated;
       _controller = next;
       _generation++;
     });
-    previous.dispose();
+    previous?.dispose();
   }
 
   Future<void> _save(CalcResult state) async {
     final controller = _controller!;
-    await AppScope.of(context).history.record(
-      formula: _doc,
-      unknown: controller.unknown,
-      inputs: controller.lastInputs,
-      result: state.result,
+    final history = AppScope.of(context).history;
+    final saved = await runGuarded(
+      context,
+      () => history.record(
+        formula: _doc,
+        unknown: controller.unknown,
+        inputs: controller.lastInputs,
+        result: state.result,
+      ),
+      failure: 'Could not save to history',
     );
-    if (!mounted) return;
+    if (!saved || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Saved to history')));
   }
 
+  Widget _cannotOpen(BuildContext context, String error) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_doc.name),
+        actions: [
+          IconButton(
+            tooltip: 'Edit formula',
+            icon: const Icon(Icons.edit),
+            onPressed: _edit,
+          ),
+        ],
+      ),
+      body: Padding(
+        key: const Key('calculator-open-error'),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
+            const SizedBox(height: 16),
+            Text(
+              "This formula can't be opened: $error.",
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text('Edit it to fix the problem, or delete it.'),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final controller = _controller!;
+    final controller = _controller;
+    if (controller == null) {
+      return _cannotOpen(context, _openError ?? 'unknown problem');
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(_doc.name),
@@ -81,7 +143,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             key: const Key('share-formula'),
             tooltip: 'Share',
             icon: const Icon(Icons.share),
-            onPressed: () => AppScope.of(context).sharer.shareFormula(_doc),
+            onPressed: () => runGuarded(
+              context,
+              () => AppScope.of(context).sharer.shareFormula(_doc),
+              failure: 'Could not share the formula',
+            ),
           ),
           IconButton(
             tooltip: 'Edit formula',

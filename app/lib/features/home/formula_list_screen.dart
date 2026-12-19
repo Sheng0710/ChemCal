@@ -7,6 +7,7 @@ import '../calculator/calculator_screen.dart';
 import '../catalogue/catalogue_screen.dart';
 import '../share/import_coordinator.dart';
 import '../editor/formula_editor_screen.dart';
+import '../../ui/safety.dart';
 
 class FormulaListScreen extends StatefulWidget {
   const FormulaListScreen({super.key});
@@ -57,7 +58,12 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
         ],
       ),
     );
-    if (confirmed ?? false) await services.formulas.delete(doc.id);
+    if (!(confirmed ?? false) || !mounted) return;
+    await runGuarded(
+      context,
+      () => services.formulas.delete(doc.id),
+      failure: 'Could not delete the formula',
+    );
   }
 
   @override
@@ -136,9 +142,13 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
                         icon: Icon(
                           entry.favourite ? Icons.star : Icons.star_border,
                         ),
-                        onPressed: () => services.formulas.setFavourite(
-                          doc.id,
-                          !entry.favourite,
+                        onPressed: () => runGuarded(
+                          context,
+                          () => services.formulas.setFavourite(
+                            doc.id,
+                            !entry.favourite,
+                          ),
+                          failure: 'Could not update the star',
                         ),
                       ),
                       title: Text(doc.name),
@@ -153,7 +163,11 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
                         key: Key('menu-${doc.id}'),
                         onSelected: (choice) => switch (choice) {
                           'edit' => _edit(doc),
-                          'share' => services.sharer.shareFormula(doc),
+                          'share' => runGuarded(
+                            context,
+                            () => services.sharer.shareFormula(doc),
+                            failure: 'Could not share the formula',
+                          ),
                           _ => _confirmDelete(doc),
                         },
                         itemBuilder: (_) => const [
@@ -191,7 +205,11 @@ class _BrokenTile extends StatelessWidget {
         key: Key('delete-broken-${entry.id}'),
         tooltip: 'Delete',
         icon: const Icon(Icons.delete_outline),
-        onPressed: () => AppScope.of(context).formulas.delete(entry.id),
+        onPressed: () => runGuarded(
+          context,
+          () => AppScope.of(context).formulas.delete(entry.id),
+          failure: 'Could not delete it',
+        ),
       ),
     );
   }

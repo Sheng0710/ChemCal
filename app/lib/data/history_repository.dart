@@ -83,6 +83,18 @@ class HistoryRepository {
         ),
       );
 
+  /// The record, or null when the row cannot be read (damaged, or written
+  /// by a newer app). Unreadable rows are skipped so one bad row never
+  /// hides the rest of the history.
+  HistoryRecord? _tryRecord(HistoryRow row) {
+    try {
+      return _toRecord(row);
+    } on Object catch (e) {
+      debugPrint('Skipping unreadable history row ${row.id}: $e');
+      return null;
+    }
+  }
+
   HistoryRecord _toRecord(HistoryRow row) {
     final raw = jsonDecode(row.inputs) as Map<String, Object?>;
     return HistoryRecord(
@@ -110,14 +122,16 @@ class HistoryRepository {
         (t) => OrderingTerm.desc(t.id),
       ])
       ..limit(limit);
-    return query.watch().map((rows) => rows.map(_toRecord).toList());
+    return query.watch().map(
+      (rows) => [for (final row in rows) ?_tryRecord(row)],
+    );
   }
 
   Future<HistoryRecord?> byId(int id) async {
     final row = await (_db.select(
       _db.historyEntries,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _toRecord(row);
+    return row == null ? null : _tryRecord(row);
   }
 
   Future<void> delete(int id) =>

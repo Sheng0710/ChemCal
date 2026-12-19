@@ -8,6 +8,11 @@ import 'unit_registry.dart';
 /// Division is left-associative, so `W/m/K` equals `W/(m*K)` — which is
 /// how engineers write thermal conductivity and what they mean by it.
 Unit parseUnitExpression(String source, UnitRegistry registry) {
+  if (source.length > maxUnitLength) {
+    throw UnitError(
+      'the unit is too long: it has more than $maxUnitLength characters',
+    );
+  }
   final parser = _UnitParser(source, registry);
   final unit = parser._parseExpression();
   parser._skipSpace();
@@ -19,12 +24,25 @@ Unit parseUnitExpression(String source, UnitRegistry registry) {
   return unit;
 }
 
+/// Longest unit text accepted. Real units are a few characters; a limit
+/// keeps hostile text (from a shared file) cheap to refuse.
+const int maxUnitLength = 200;
+
+/// Deepest bracket nesting accepted, so `((((m))))` from a hostile file is
+/// refused instead of overflowing the stack.
+const int maxUnitNesting = 8;
+
+/// Largest exponent magnitude accepted. Real units stop near the fourth
+/// power; the bound keeps dimension exponents far from integer overflow.
+const int maxUnitExponent = 12;
+
 class _UnitParser {
   _UnitParser(this._source, this._registry);
 
   final String _source;
   final UnitRegistry _registry;
   int _pos = 0;
+  int _depth = 0;
 
   bool get _atEnd => _pos >= _source.length;
   String _peek() => _source[_pos];
@@ -60,8 +78,14 @@ class _UnitParser {
       throw UnitError('unexpected end of unit expression in "$_source"');
     }
     if (_peek() == '(') {
+      if (++_depth > maxUnitNesting) {
+        throw UnitError(
+          'the unit nests more than $maxUnitNesting brackets deep in "$_source"',
+        );
+      }
       _pos++;
       final inner = _parseExpression();
+      _depth--;
       _skipSpace();
       if (_atEnd || _peek() != ')') {
         throw UnitError('missing ")" in unit expression "$_source"');
@@ -105,7 +129,15 @@ class _UnitParser {
     if (_pos == digitsStart) {
       throw UnitError('missing exponent at position $start in "$_source"');
     }
-    return int.parse(_source.substring(start, _pos));
+    final text = _source.substring(start, _pos);
+    final value = int.tryParse(text);
+    if (value == null || value.abs() > maxUnitExponent) {
+      throw UnitError(
+        'the exponent $text in "$_source" is too large; units go up to the '
+        'power $maxUnitExponent',
+      );
+    }
+    return value;
   }
 
   String _readSymbol() {

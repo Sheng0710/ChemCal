@@ -41,6 +41,10 @@ class IncomingShares {
       return raw == null ? null : IncomingPayload.fromMap(raw);
     } on MissingPluginException {
       return null;
+    } on PlatformException catch (e) {
+      return IncomingPayload(
+        error: 'The shared formula could not be read (${e.message ?? e.code}).',
+      );
     }
   }
 }

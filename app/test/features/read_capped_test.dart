@@ -6,10 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('reads a small stream completely', () async {
-    final text = await readCappedText(Stream.fromIterable([
-      'hello '.codeUnits,
-      'world'.codeUnits,
-    ]));
+    final text = await readCappedText(
+      Stream.fromIterable(['hello '.codeUnits, 'world'.codeUnits]),
+    );
     expect(text, 'hello world');
   });
 
@@ -22,8 +21,16 @@ void main() {
       }
     }
 
-    await expectLater(readCappedText(endless()), throwsA(isA<ShareFormatException>()
-        .having((e) => e.message, 'message', contains('too large'))));
+    await expectLater(
+      readCappedText(endless()),
+      throwsA(
+        isA<ShareFormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('too large'),
+        ),
+      ),
+    );
     // 256 KB limit / 64 KB chunks: it must stop after a handful, not run forever.
     expect(chunksRead, lessThan(10));
   });

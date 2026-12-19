@@ -4,6 +4,7 @@ import '../../app_scope.dart';
 import '../../core/numbers.dart';
 import '../../core/share_codec.dart';
 import '../../data/formula_repository.dart';
+import '../../ui/safety.dart';
 import 'import_service.dart';
 
 /// Preview of a received formula: nothing is saved until the user taps Add.
@@ -36,7 +37,10 @@ class _ImportScreenState extends State<ImportScreen> {
           .clashFor(shared.doc)
           .then((clash) {
             if (mounted) setState(() => _clash = clash);
-          });
+          })
+          // Without the name check the import still works: Add saves under
+          // a fresh id, so nothing is overwritten.
+          .catchError((Object e) => debugPrint('Name check failed: $e'));
     }
   }
 
@@ -67,7 +71,9 @@ class _ImportScreenState extends State<ImportScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not add the formula: $e')),
+        SnackBar(
+          content: Text('Could not add the formula. ${describeError(e)}'),
+        ),
       );
     }
   }

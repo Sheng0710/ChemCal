@@ -90,4 +90,44 @@ void main() {
     expect(parse('cd').dimension, Dimension.luminous);
     expect(parse('t').factor, closeTo(1000, 1e-12));
   });
+
+  group('hostile unit text is refused with a UnitError, never a crash', () {
+    test('deep nesting', () {
+      expect(
+        () => parse('${'(' * 20000}m${')' * 20000}'),
+        throwsA(isA<UnitError>()),
+      );
+    });
+
+    test('ordinary nesting still works', () {
+      expect(parse('kJ/((kg)*(K))').dimension, parse('kJ/(kg*K)').dimension);
+    });
+
+    test('an exponent too large to be a real unit', () {
+      expect(() => parse('m^99999999999999999999'), throwsA(isA<UnitError>()));
+      expect(() => parse('m^13'), throwsA(isA<UnitError>()));
+      expect(() => parse('m^-13'), throwsA(isA<UnitError>()));
+    });
+
+    test('exponents up to 12 still work', () {
+      expect(parse('m^12').dimension, Dimension.length.pow(12));
+      expect(parse('s^-2').dimension, Dimension.time.pow(-2));
+    });
+
+    test('an exponent that would overflow the dimension', () {
+      expect(
+        () => parse('m^9223372036854775807*m'),
+        throwsA(isA<UnitError>()),
+      );
+    });
+
+    test('a scale too large or small for a number', () {
+      expect(() => parse('Ym^12*Ym^12'), throwsA(isA<UnitError>()));
+      expect(() => parse('ym^12*ym^12'), throwsA(isA<UnitError>()));
+    });
+
+    test('absurdly long unit text', () {
+      expect(() => parse('m*' * 5000 + 'm'), throwsA(isA<UnitError>()));
+    });
+  });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/formula_doc.dart';
 import '../../core/numbers.dart';
+import '../../ui/safety.dart';
 import 'editor_controller.dart';
 
 const List<String> _keypad = [
@@ -96,16 +97,15 @@ class _FormulaEditorScreenState extends State<FormulaEditorScreen> {
 
   Future<void> _save() async {
     final services = AppScope.of(context);
-    final doc = _editor!.build();
-    try {
-      await services.formulas.save(doc);
-    } on ChemCalError catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
-      return;
-    }
-    if (mounted) Navigator.of(context).pop(doc);
+    final editor = _editor!;
+    if (!editor.isValid) return;
+    final doc = editor.build();
+    final saved = await runGuarded(
+      context,
+      () => services.formulas.save(doc),
+      failure: 'Could not save the formula',
+    );
+    if (saved && mounted) Navigator.of(context).pop(doc);
   }
 
   @override
@@ -279,7 +279,9 @@ class _VariableCardState extends State<_VariableCard> {
     String? error;
     try {
       registry.parse(text.trim().isEmpty ? '1' : text.trim());
-    } on ChemCalError {
+    } on ChemCalError catch (e) {
+      error = e.message.startsWith('unknown unit') ? 'Unknown unit' : e.message;
+    } on Object {
       error = 'Unknown unit';
     }
     setState(() => _unitError = error);
