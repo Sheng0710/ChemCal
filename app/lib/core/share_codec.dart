@@ -200,8 +200,7 @@ SharedFormula _decodeFile(String text) {
 }
 
 /// The link is a normal web address, so chat apps make it tappable. It
-/// opens ChemCal if installed, or a page offering the download. The attached
-/// file stays as a fallback for apps that strip links.
+/// opens ChemCal if installed, or a page offering the download.
 String shareMessage(FormulaDoc doc, String link) => [
   'ChemCal formula: ${doc.name}',
   doc.expression,
@@ -210,7 +209,6 @@ String shareMessage(FormulaDoc doc, String link) => [
   link,
   '',
   'No ChemCal yet? The link offers the download.',
-  'Or open the attached .chemcal file with ChemCal.',
 ].join('\n');
 
 String safeFileName(String name) {

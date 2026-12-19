@@ -12,6 +12,9 @@ class FakeSharer implements Sharer {
   String? nextFile;
   @override
   Future<void> shareFormula(FormulaDoc doc) async => shared.add(doc);
+  final files = <FormulaDoc>[];
+  @override
+  Future<void> shareFile(FormulaDoc doc) async => files.add(doc);
   @override
   Future<String?> pickFileText() async => nextFile;
 }
@@ -64,9 +67,21 @@ void main() {
     await start(tester);
     await tester.tap(find.byKey(const Key('menu-d')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Share'));
+    await tester.tap(find.text('Share link'));
     await settle(tester);
     expect(sharer.shared.single.id, 'd');
+    expect(sharer.files, isEmpty);
+    await stop(tester);
+  });
+
+  testWidgets('send as a file from the list menu', (tester) async {
+    await start(tester);
+    await tester.tap(find.byKey(const Key('menu-d')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send as file'));
+    await settle(tester);
+    expect(sharer.files.single.id, 'd');
+    expect(sharer.shared, isEmpty);
     await stop(tester);
   });
 

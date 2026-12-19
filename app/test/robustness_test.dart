@@ -31,6 +31,9 @@ class FailingSharer implements Sharer {
   Future<void> shareFormula(FormulaDoc doc) async =>
       throw const FileSystemException('disk full');
   @override
+  Future<void> shareFile(FormulaDoc doc) async =>
+      throw const FileSystemException('disk full');
+  @override
   Future<String?> pickFileText() async => null;
 }
 

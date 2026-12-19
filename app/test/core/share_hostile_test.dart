@@ -83,9 +83,9 @@ void main() {
     expect(() => decodeShared(forged('text')), readable);
   });
 
-  test('the message keeps the attached file as a fallback', () {
+  test('the message relies on the link alone, with no file to tap', () {
     final m = shareMessage(doc, encodeShareLink(doc));
-    expect(m, contains('attached'));
-    expect(m, contains('.chemcal'));
+    expect(m, isNot(contains('attached')));
+    expect(m, contains('offers the download'));
   });
 }

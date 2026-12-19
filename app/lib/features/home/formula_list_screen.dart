@@ -168,11 +168,23 @@ class _FormulaListScreenState extends State<FormulaListScreen> {
                             () => services.sharer.shareFormula(doc),
                             failure: 'Could not share the formula',
                           ),
+                          'file' => runGuarded(
+                            context,
+                            () => services.sharer.shareFile(doc),
+                            failure: 'Could not send the file',
+                          ),
                           _ => _confirmDelete(doc),
                         },
                         itemBuilder: (_) => const [
                           PopupMenuItem(value: 'edit', child: Text('Edit')),
-                          PopupMenuItem(value: 'share', child: Text('Share')),
+                          PopupMenuItem(
+                            value: 'share',
+                            child: Text('Share link'),
+                          ),
+                          PopupMenuItem(
+                            value: 'file',
+                            child: Text('Send as file'),
+                          ),
                           PopupMenuItem(value: 'delete', child: Text('Delete')),
                         ],
                       ),

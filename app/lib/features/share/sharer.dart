@@ -10,9 +10,15 @@ import '../../core/formula_doc.dart';
 import '../../core/share_codec.dart';
 
 abstract class Sharer {
-  /// Opens the system share sheet with a .chemcal file and a message
-  /// carrying the same formula as a link.
+  /// Opens the system share sheet with a message carrying the formula as a
+  /// link. No file is attached: a tapped link opens ChemCal or offers the
+  /// download, while a tapped file (chat apps often rename it .bin) can do
+  /// neither.
   Future<void> shareFormula(FormulaDoc doc);
+
+  /// Opens the share sheet with the formula as a .chemcal file, for apps
+  /// that strip links or for keeping a copy.
+  Future<void> shareFile(FormulaDoc doc);
 
   /// Lets the user pick a file and returns its text, or null if cancelled.
   Future<String?> pickFileText();
@@ -20,13 +26,20 @@ abstract class Sharer {
 
 class SystemSharer implements Sharer {
   @override
-  Future<void> shareFormula(FormulaDoc doc) async {
+  Future<void> shareFormula(FormulaDoc doc) => SharePlus.instance.share(
+    ShareParams(
+      text: shareMessage(doc, encodeShareLink(doc)),
+      subject: 'ChemCal formula: ${doc.name}',
+    ),
+  );
+
+  @override
+  Future<void> shareFile(FormulaDoc doc) async {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/${safeFileName(doc.name)}.chemcal');
     await file.writeAsString(encodeShareFile(doc));
     await SharePlus.instance.share(
       ShareParams(
-        text: shareMessage(doc, encodeShareLink(doc)),
         subject: 'ChemCal formula: ${doc.name}',
         files: [XFile(file.path, mimeType: chemcalMimeType)],
       ),
