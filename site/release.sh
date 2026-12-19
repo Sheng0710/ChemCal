@@ -6,7 +6,8 @@
 #   bash site/release.sh            build + publish
 #   bash site/release.sh --no-build publish the APKs already built
 #
-# Needs: flutter, gh (logged in), and app/android/key.properties pointing at
+# Needs: flutter, gh (with the UNKNOWN051007 account signed in; the script
+# switches to it and back), and app/android/key.properties pointing at
 # the release keystore. Without that key the APKs could not update existing
 # installs and links would not open the app, so the script refuses.
 set -euo pipefail
@@ -48,6 +49,16 @@ sed -i \
   -e "s/{{SHA_X86}}/$(sha "$DIST/apk/ChemCal-x86_64.apk")/" \
   "$page"
 if grep -q '{{' "$page"; then echo "unfilled placeholder in $page" >&2; exit 1; fi
+
+# The site lives under the account that owns it; the code repo may be pushed
+# from another one. Publish as the site's owner, then switch back, even if a
+# step below fails.
+OWNER=${REPO%%/*}
+previous=$(gh api user -q .login 2>/dev/null || true)
+if [ "$previous" != "$OWNER" ]; then
+  gh auth switch -h github.com -u "$OWNER" || { echo "Sign in as $OWNER first: gh auth login" >&2; exit 1; }
+  [ -n "$previous" ] && trap 'gh auth switch -h github.com -u "$previous" >/dev/null 2>&1 || true' EXIT
+fi
 
 # Pages repo: create on first run, then replace its contents with the site.
 if ! gh repo view "$REPO" >/dev/null 2>&1; then
